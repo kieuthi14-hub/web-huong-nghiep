@@ -345,8 +345,8 @@ const FactCheckHub = () => {
       <div className="max-w-[850px] mx-auto">
         <StepProgressHeader 
           currentStep={3} 
-          title="Bước 3: Đối Chứng Dữ Liệu Khách Quan (Điểm Chuẩn & Học Phí)" 
-          subtitle="Nhập điểm học bạ, đối chiếu điểm chuẩn thực tế 2 năm (2025 & 2026) và khảo sát bài toán tài chính trước khi chọn trường." 
+          title="Bước 3: Đối Chứng Dữ Liệu Khách Quan (4 Trụ Cột Đề Án & Nghề Nghiệp)" 
+          subtitle="Khảo sát điều kiện xét tuyển, yêu cầu học tập - công việc, chi phí đào tạo và cơ hội việc làm thực tế trước khi chọn trường." 
         />
       </div>
 

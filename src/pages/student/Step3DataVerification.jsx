@@ -1,14 +1,38 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RotateCcw } from 'lucide-react';
+import { 
+  RotateCcw, 
+  AlertTriangle, 
+  CheckCircle, 
+  Info, 
+  ExternalLink, 
+  Calendar, 
+  Search, 
+  HelpCircle, 
+  BookOpen,
+  DollarSign,
+  GraduationCap,
+  Briefcase,
+  FileText,
+  Clock,
+  ArrowRight
+} from 'lucide-react';
 
 /**
  * MODULE BƯỚC 3: MÔI TRƯỜNG ĐỐI CHỨNG DỮ LIỆU ĐỀ ÁN & THỊ TRƯỜNG LAO ĐỘNG
- * Phân ngành: Khoa học Xã hội và Hành vi (CBAS) - Dự án ViSEF 2026
+ * Chuẩn tái cấu trúc 4 Phần:
+ * 1. Điều kiện xét tuyển
+ * 2. Yêu cầu học tập và công việc
+ * 3. Chi phí học tập
+ * 4. Cơ hội việc làm
+ * Yêu cầu chung: Mỗi phần có ô ghi nguồn và ngày tra cứu, cho phép chọn "Chưa tìm được thông tin".
+ * Cuối bước: Học sinh ghi điều đã hiểu thêm và câu hỏi cần mang sang buổi tham vấn.
+ * 
+ * Phân ngành: Khoa học Xã hội và Hành vi (CBAS) - Dự án KHKT / ViSEF 2026
  * Cơ chế: Guided Empirical Grounding + Algorithmic Cognitive Triage
  */
 
-// Helper làm sạch và chuẩn hóa số liệu người dùng nhập (hỗ trợ số thực, dấu phẩy, chuỗi kèm đơn vị 'triệu', 'tr', '/năm')
+// Helper làm sạch và chuẩn hóa số liệu người dùng nhập
 const parseNumericInput = (val) => {
   if (val == null) return 0;
   if (typeof val === 'number') return isNaN(val) ? 0 : val;
@@ -19,12 +43,55 @@ const parseNumericInput = (val) => {
   return isNaN(parsed) ? 0 : Number(parsed.toFixed(2));
 };
 
+// Danh mục Phương thức xét tuyển chuẩn tuyển sinh Đại học
+const ADMISSION_METHODS = [
+  { id: 'THPT_EXAM', label: 'Xét điểm thi tốt nghiệp THPT' },
+  { id: 'TRANSCRIPT', label: 'Xét kết quả học bạ THPT' },
+  { id: 'COMPETENCY_EVAL', label: 'Xét điểm Đánh giá năng lực / Đánh giá tư duy (ĐHQG, ĐHBK...)' },
+  { id: 'DIRECT_PRIORITY', label: 'Tuyển thẳng & Ưu tiên xét tuyển theo quy chế Bộ GD&ĐT' },
+  { id: 'COMBINED', label: 'Xét tuyển kết hợp (Chứng chỉ quốc tế IELTS/SAT + Học bạ / Điểm thi)' },
+  { id: 'OTHER', label: 'Phương thức khác' }
+];
+
+// Danh mục 4 mức khả năng đáp ứng chi phí
+const FINANCIAL_FEASIBILITY_OPTIONS = [
+  { 
+    id: 'CAN_AFFORD', 
+    label: 'Có thể đáp ứng', 
+    desc: 'Gia đình có đủ khả năng tài chính chi trả ổn định suốt thời gian học.', 
+    color: 'border-emerald-500 bg-emerald-50/70 text-emerald-900', 
+    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' 
+  },
+  { 
+    id: 'NEED_SUPPORT', 
+    label: 'Cần hỗ trợ', 
+    desc: 'Cần vay vốn tín dụng sinh viên, săn học bổng hoặc làm thêm để trang trải.', 
+    color: 'border-amber-500 bg-amber-50/70 text-amber-900', 
+    badge: 'bg-amber-100 text-amber-800 border-amber-300' 
+  },
+  { 
+    id: 'DISCUSS_FAMILY', 
+    label: 'Cần trao đổi với gia đình', 
+    desc: 'Mức học phí/sinh hoạt cần trao đổi, thống nhất kỹ lại với cha mẹ trước khi quyết định.', 
+    color: 'border-orange-500 bg-orange-50/70 text-orange-900', 
+    badge: 'bg-orange-100 text-orange-800 border-orange-300' 
+  },
+  { 
+    id: 'UNCLEAR', 
+    label: 'Chưa rõ', 
+    desc: 'Chưa nắm rõ điều kiện tài chính gia đình hoặc chính sách học phí của trường.', 
+    color: 'border-slate-400 bg-slate-50/80 text-slate-800', 
+    badge: 'bg-slate-200 text-slate-800 border-slate-300' 
+  }
+];
+
 export default function Step3DataVerification({ 
   userProfile: propUserProfile = {}, 
   step2Summary: propStep2Summary = { turningPoint: false }, 
   onComplete 
 }) {
   const navigate = useNavigate();
+  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   // Đọc fallback từ localStorage nếu props chưa truyền hoặc thiếu trường
   const userProfile = useMemo(() => {
@@ -75,22 +142,27 @@ export default function Step3DataVerification({
     return null;
   }, []);
 
-  // 1. STATE DỮ LIỆU KHỐI 1: TỔ HỢP MÔN & ĐIỂM CHUẨN (Khởi tạo trực tiếp từ cache tránh race condition)
+  // =========================================================================
+  // 1. STATE KHỐI 1: ĐIỀU KIỆN XÉT TUYỂN
+  // =========================================================================
+  const [admissionSchool, setAdmissionSchool] = useState(() => initialSavedData?.targetSchool || userProfile.targetSchool || '');
+  const [admissionMajor, setAdmissionMajor] = useState(() => initialSavedData?.targetMajor || userProfile.targetMajor || '');
+  const [admissionMethod, setAdmissionMethod] = useState(() => initialSavedData?.admissionMethod || 'THPT_EXAM');
+  const [customAdmissionMethod, setCustomAdmissionMethod] = useState(() => initialSavedData?.customAdmissionMethod || '');
+
   const [targetCombination, setTargetCombination] = useState(() => initialSavedData?.targetCombination || 'A00');
   const [customCombination, setCustomCombination] = useState(() => initialSavedData?.customCombination || '');
   const [customSubject1, setCustomSubject1] = useState(() => initialSavedData?.customSubject1 || '');
   const [customSubject2, setCustomSubject2] = useState(() => initialSavedData?.customSubject2 || '');
   const [customSubject3, setCustomSubject3] = useState(() => initialSavedData?.customSubject3 || '');
+  const [additionalConditions, setAdditionalConditions] = useState(() => initialSavedData?.additionalConditions || '');
 
-  // TỰ ĐỘNG NHẬN DIỆN ĐẠI HỌC NHA TRANG HOẶC TRƯỜNG THANG 40
+  // Tự động nhận diện ĐH Nha Trang hoặc thang 40
   const isTargetNhaTrang = useMemo(() => {
-    const s = ((userProfile?.targetSchool) || '').toLowerCase();
+    const s = (admissionSchool || userProfile.targetSchool || '').toLowerCase();
     return s.includes('nha trang') || s.includes('ntu');
-  }, [userProfile?.targetSchool]);
+  }, [admissionSchool, userProfile.targetSchool]);
 
-  // CHẾ ĐỘ TÍNH ĐIỂM: 'standard' (Thang 30 chuẩn: M1 + M2 + M3)
-  //                   'scale40'  (Thang 40 điểm: Môn chính x 2 + 2 môn còn lại - như ĐH Nha Trang, ĐH Hà Nội...)
-  //                   'scale30_converted' (Quy đổi Thang 30: [(Môn chính x 2) + M2 + M3] * 3 / 4 chuẩn Bộ GD&ĐT)
   const [weightMode, setWeightMode] = useState(() => {
     if (initialSavedData?.weightMode && initialSavedData.weightMode !== 'standard') {
       return initialSavedData.weightMode;
@@ -103,8 +175,7 @@ export default function Step3DataVerification({
   });
   const [mainSubjectIndex, setMainSubjectIndex] = useState(() => initialSavedData?.mainSubjectIndex || 1);
 
-  // TỰ ĐỘNG KÍCH HOẠT THANG 40 ĐIỂM NẾU HỌC SINH CHỌN ĐH NHA TRANG (ngay cả khi có cache cũ)
-  React.useEffect(() => {
+  useEffect(() => {
     if (isTargetNhaTrang && weightMode === 'standard') {
       setWeightMode('scale40');
     }
@@ -113,27 +184,83 @@ export default function Step3DataVerification({
   const [scoreSubject1, setScoreSubject1] = useState(() => initialSavedData?.scoreSubject1 != null ? String(initialSavedData.scoreSubject1) : '');
   const [scoreSubject2, setScoreSubject2] = useState(() => initialSavedData?.scoreSubject2 != null ? String(initialSavedData.scoreSubject2) : '');
   const [scoreSubject3, setScoreSubject3] = useState(() => initialSavedData?.scoreSubject3 != null ? String(initialSavedData.scoreSubject3) : '');
+
   const [cutoff2025, setCutoff2025] = useState(() => {
     if (initialSavedData?.cutoff2025 != null) return String(initialSavedData.cutoff2025);
     if (initialSavedData?.cutoff2024 != null) return String(initialSavedData.cutoff2024);
     return '';
   });
   const [cutoff2026, setCutoff2026] = useState(() => initialSavedData?.cutoff2026 != null ? String(initialSavedData.cutoff2026) : '');
+
+  // Câu hỏi đối chiếu Phần 1
+  const [admissionReflection, setAdmissionReflection] = useState(() => initialSavedData?.admissionReflection || '');
+
+  // Nguồn, ngày, chưa tìm thấy Phần 1
+  const [admissionSource, setAdmissionSource] = useState(() => initialSavedData?.admissionSource || 'Đề án tuyển sinh chính thức của trường');
+  const [admissionDate, setAdmissionDate] = useState(() => initialSavedData?.admissionDate || todayStr);
+  const [admissionNotFound, setAdmissionNotFound] = useState(() => Boolean(initialSavedData?.admissionNotFound));
+
+  // =========================================================================
+  // 2. STATE KHỐI 2: YÊU CẦU HỌC TẬP VÀ CÔNG VIỆC
+  // =========================================================================
+  const [academicRequirement1, setAcademicRequirement1] = useState(() => initialSavedData?.academicRequirement1 || '');
+  const [academicRequirement2, setAcademicRequirement2] = useState(() => initialSavedData?.academicRequirement2 || '');
+  const [academicDifficulty, setAcademicDifficulty] = useState(() => initialSavedData?.academicDifficulty || '');
+
+  // Câu hỏi đối chiếu Phần 2
+  const [skillsReflection, setSkillsReflection] = useState(() => initialSavedData?.skillsReflection || '');
+
+  // Nguồn, ngày, chưa tìm thấy Phần 2
+  const [skillsSource, setSkillsSource] = useState(() => initialSavedData?.skillsSource || 'Khung chương trình đào tạo & Phỏng vấn người trong nghề');
+  const [skillsDate, setSkillsDate] = useState(() => initialSavedData?.skillsDate || todayStr);
+  const [skillsNotFound, setSkillsNotFound] = useState(() => Boolean(initialSavedData?.skillsNotFound));
+
+  // =========================================================================
+  // 3. STATE KHỐI 3: CHI PHÍ HỌC TẬP
+  // =========================================================================
+  const [trainingDuration, setTrainingDuration] = useState(() => initialSavedData?.trainingDuration ? String(initialSavedData.trainingDuration) : '4');
   const [tuitionFee, setTuitionFee] = useState(() => initialSavedData?.tuitionFee != null ? String(initialSavedData.tuitionFee) : '');
+  const [monthlyLivingCost, setMonthlyLivingCost] = useState(() => initialSavedData?.monthlyLivingCost != null ? String(initialSavedData.monthlyLivingCost) : '');
+  const [financialFeasibility, setFinancialFeasibility] = useState(() => initialSavedData?.financialFeasibility || 'CAN_AFFORD');
 
-  // 2. STATE DỮ LIỆU KHỐI 2: THỊ TRƯỜNG VIỆC LÀM
+  // Câu hỏi đối chiếu Phần 3
+  const [financialReflection, setFinancialReflection] = useState(() => initialSavedData?.financialReflection || '');
+
+  // Nguồn, ngày, chưa tìm thấy Phần 3
+  const [costSource, setCostSource] = useState(() => initialSavedData?.costSource || 'Thông báo học phí 3 công khai & Khảo sát sinh hoạt thực tế');
+  const [costDate, setCostDate] = useState(() => initialSavedData?.costDate || todayStr);
+  const [costNotFound, setCostNotFound] = useState(() => Boolean(initialSavedData?.costNotFound));
+
+  // =========================================================================
+  // 4. STATE KHỐI 4: CƠ HỘI VIỆC LÀM
+  // =========================================================================
+  const [targetJobRole, setTargetJobRole] = useState(() => initialSavedData?.targetJobRole || '');
+  const [jobRequirement1, setJobRequirement1] = useState(() => initialSavedData?.jobRequirement1 || '');
+  const [jobRequirement2, setJobRequirement2] = useState(() => initialSavedData?.jobRequirement2 || '');
+  const [employmentOpportunityInfo, setEmploymentOpportunityInfo] = useState(() => initialSavedData?.employmentOpportunityInfo || '');
   const [employmentRate, setEmploymentRate] = useState(() => initialSavedData?.employmentRate != null ? String(initialSavedData.employmentRate) : '');
-  const [laborMarketTrend, setLaborMarketTrend] = useState(() => initialSavedData?.laborMarketTrend || 'balanced');
 
-  // 3. STATE DỮ LIỆU KHỐI 3: NGUYÊN NHÂN THẤT NGHIỆP & PHẢN TƯ
-  const [unemploymentReasons, setUnemploymentReasons] = useState(() => Array.isArray(initialSavedData?.unemploymentReasons) ? initialSavedData.unemploymentReasons : []);
-  const [reflectionText, setReflectionText] = useState(() => initialSavedData?.reflectionText || '');
+  // Câu hỏi đối chiếu Phần 4
+  const [jobReflection, setJobReflection] = useState(() => initialSavedData?.jobReflection || '');
 
-  // 4. STATE ĐIỀU KHIỂN GIAO DIỆN KẾT QUẢ PHÂN LUỒNG
+  // Nguồn, ngày, chưa tìm thấy Phần 4
+  const [jobSource, setJobSource] = useState(() => initialSavedData?.jobSource || 'Báo cáo việc làm sinh viên tốt nghiệp & Tin tuyển dụng TopCV/VietnamWorks');
+  const [jobDate, setJobDate] = useState(() => initialSavedData?.jobDate || todayStr);
+  const [jobNotFound, setJobNotFound] = useState(() => Boolean(initialSavedData?.jobNotFound));
+
+  // =========================================================================
+  // 5. CUỐI BƯỚC: TỔNG KẾT & CÂU HỎI MANG SANG BUỔI THAM VẤN (MENTOR)
+  // =========================================================================
+  const [whatLearnedText, setWhatLearnedText] = useState(() => initialSavedData?.whatLearnedText || initialSavedData?.reflectionText || '');
+  const [mentorQuestionsText, setMentorQuestionsText] = useState(() => initialSavedData?.mentorQuestionsText || '');
+
+  // =========================================================================
+  // 6. STATE ĐIỀU KHIỂN GIAO DIỆN & KẾT QUẢ PHÂN LUỒNG
+  // =========================================================================
   const [triageResult, setTriageResult] = useState(() => initialSavedData?.triageDecision ? initialSavedData : null);
   const [submitted, setSubmitted] = useState(() => Boolean(initialSavedData?.triageDecision));
 
-  // DANH MỤC TỔ HỢP PHỔ BIẾN THEO CHƯƠNG TRÌNH GDPT 2018 (Bổ sung C14 Toán Văn KTPL, D14, D15)
+  // DANH MỤC TỔ HỢP PHỔ BIẾN THEO CHƯƠNG TRÌNH GDPT 2018
   const combinationOptions = [
     { code: 'A00', name: 'A00 (Toán, Vật lý, Hóa học)', subjects: ['Toán', 'Vật lý', 'Hóa học'] },
     { code: 'A01', name: 'A01 (Toán, Vật lý, Tiếng Anh)', subjects: ['Toán', 'Vật lý', 'Tiếng Anh'] },
@@ -152,7 +279,6 @@ export default function Step3DataVerification({
     { code: 'OTHER', name: 'Tổ hợp tự chọn khác (Tự nhập mã & môn)', subjects: ['Môn 1', 'Môn 2', 'Môn 3'] },
   ];
 
-  // TRÍCH XUẤT TÊN 3 MÔN CỦA TỔ HỢP ĐƯỢC CHỌN
   const currentComboObj = useMemo(() => {
     return combinationOptions.find(opt => opt.code === targetCombination) || {
       code: targetCombination,
@@ -172,10 +298,10 @@ export default function Step3DataVerification({
     return currentComboObj.subjects || ['Môn 1', 'Môn 2', 'Môn 3'];
   }, [targetCombination, currentComboObj, customSubject1, customSubject2, customSubject3]);
 
-  // THANG ĐIỂM TỐI ĐA (40 HOẶC 30)
+  // Thang điểm tối đa (40 hoặc 30)
   const maxScale = weightMode === 'scale40' ? 40 : 30;
 
-  // TÍNH TOÁN ĐỘNG CÁC CHỈ SỐ ĐIỂM SỐ & CHI TIẾT CÔNG THỨC
+  // Tính toán động tổng điểm tổ hợp và công thức
   const { totalStudentScore, calculationDetails, mainSubjectName } = useMemo(() => {
     const s1 = parseNumericInput(scoreSubject1);
     const s2 = parseNumericInput(scoreSubject2);
@@ -255,18 +381,15 @@ export default function Step3DataVerification({
     return Number((totalStudentScore - avgCutoff).toFixed(2));
   }, [totalStudentScore, avgCutoff]);
 
-  // XỬ LÝ CHỌN CHECKBOX LÝ DO THẤT NGHIỆP (TỐI ĐA 2)
-  const handleReasonToggle = (reason) => {
-    if (unemploymentReasons.includes(reason)) {
-      setUnemploymentReasons(unemploymentReasons.filter(r => r !== reason));
-    } else {
-      if (unemploymentReasons.length < 2) {
-        setUnemploymentReasons([...unemploymentReasons, reason]);
-      }
-    }
-  };
+  // Tổng học phí toàn khóa ước tính
+  const totalEstimatedTuition = useMemo(() => {
+    const years = parseNumericInput(trainingDuration) || 4;
+    const feePerYear = parseNumericInput(tuitionFee);
+    if (feePerYear <= 0) return 0;
+    return Number((years * feePerYear).toFixed(1));
+  }, [trainingDuration, tuitionFee]);
 
-  // THUẬT TOÁN PHÂN LUỒNG NHẬN THỨC (COGNITIVE TRIAGE ALGORITHM)
+  // THUẬT TOÁN PHÂN LUỒNG NHẬN THỨC THEO CƠ CHẾ SÀNG LỌC TAM DIỆN (3 TRỤ CỘT)
   const handleProcessTriage = (e) => {
     e.preventDefault();
 
@@ -276,15 +399,21 @@ export default function Step3DataVerification({
     const s2 = parseNumericInput(scoreSubject2);
     const s3 = parseNumericInput(scoreSubject3);
     const cleanedTuition = parseNumericInput(tuitionFee);
+    const cleanedMonthlyLiving = parseNumericInput(monthlyLivingCost);
     const cleanedEmployment = parseNumericInput(employmentRate);
 
-    // 1. Kiểm tra validation tối thiểu (bao gồm cả học phí ước tính)
-    if (!c25 || !c26 || !s1 || !s2 || !s3 || cleanedTuition <= 0 || !reflectionText.trim()) {
-      alert("Vui lòng tra cứu và điền đầy đủ các thông tin đối chứng bắt buộc (Điểm chuẩn 2 năm, Điểm 3 môn học bạ, Học phí ước tính > 0 và Tự phản tư) để hệ thống phân tích.");
+    // Kiểm tra validation tối thiểu nếu không chọn "Chưa tìm được thông tin"
+    if (!admissionNotFound && (!c25 && !c26)) {
+      alert("Ở Phần 1: Vui lòng nhập điểm chuẩn của ít nhất một năm gần nhất, hoặc đánh dấu tick 'Chưa tìm được thông tin' nếu chưa có số liệu.");
       return;
     }
 
-    // 2. Trích xuất biến số sàng lọc
+    if (!whatLearnedText.trim() && !mentorQuestionsText.trim()) {
+      alert("Ở phần Cuối bước: Vui lòng ghi lại điều em đã hiểu thêm và ít nhất một câu hỏi em muốn mang sang buổi tham vấn cùng Mentor.");
+      return;
+    }
+
+    // 1. Trích xuất biến số sàng lọc
     const turningPoint = step2Summary.turningPoint || false;
     const actualGap = scoreGap !== null ? scoreGap : 0;
     const reasonText = (userProfile.reason || '').toLowerCase();
@@ -298,13 +427,36 @@ export default function Step3DataVerification({
       reasonText.includes('trend') || 
       reasonText.includes('mạng');
 
-    // 3. Quy tắc phân luồng can thiệp
-    // Nếu điểm thiếu hụt tương ứng ngưỡng an toàn (thang 40 là -2.0đ, thang 30 là -1.5đ) HOẶC có bước ngoặt ở Bước 2 HOẶC có mâu thuẫn ngoại sinh -> Phân luồng In-depth
+    // Điều kiện phân luồng:
+    // - Hụt điểm lớn (thang 40 là -2.0đ, thang 30 là -1.5đ)
+    // - Khả năng tài chính có rủi ro (Cần hỗ trợ / Cần trao đổi với gia đình / Chưa rõ)
+    // - Chưa tìm được các thông tin trọng yếu (Điểm chuẩn, Học phí)
+    // - Có bước ngoặt nhận thức hoặc áp lực ngoại sinh
     const gapThreshold = maxScale === 40 ? -2.0 : -1.5;
-    const requiresInDepth = (actualGap < gapThreshold) || turningPoint || hasExternalConflict;
+    const isFinancialAtRisk = financialFeasibility === 'NEED_SUPPORT' || financialFeasibility === 'DISCUSS_FAMILY' || financialFeasibility === 'UNCLEAR';
+    const hasCrucialInfoMissing = admissionNotFound || costNotFound;
+
+    const requiresInDepth = (actualGap < gapThreshold) || turningPoint || hasExternalConflict || isFinancialAtRisk || hasCrucialInfoMissing;
+
+    // Tổng hợp nội dung phản tư chuẩn bị cho các bước sau
+    const combinedReflection = [
+      whatLearnedText ? `[Điều đã hiểu thêm]: ${whatLearnedText.trim()}` : '',
+      admissionReflection ? `[Đối chiếu điều kiện xét tuyển]: ${admissionReflection.trim()}` : '',
+      skillsReflection ? `[Đối chiếu yêu cầu nghề nghiệp]: ${skillsReflection.trim()}` : '',
+      financialReflection ? `[Phương án chi phí]: ${financialReflection.trim()}` : '',
+      jobReflection ? `[Chuẩn bị việc làm]: ${jobReflection.trim()}` : '',
+      mentorQuestionsText ? `[Câu hỏi mang sang Mentor]: ${mentorQuestionsText.trim()}` : ''
+    ].filter(Boolean).join('\n\n');
 
     const resultData = {
+      // 1. Điều kiện xét tuyển
+      targetSchool: (admissionSchool || userProfile.targetSchool || '').trim(),
+      targetMajor: (admissionMajor || userProfile.targetMajor || '').trim(),
+      admissionMethod,
+      customAdmissionMethod: admissionMethod === 'OTHER' ? customAdmissionMethod : '',
+      admissionMethodLabel: ADMISSION_METHODS.find(m => m.id === admissionMethod)?.label || admissionMethod,
       targetCombination: targetCombination === 'OTHER' ? customCombination : targetCombination,
+      additionalConditions: additionalConditions.trim(),
       weightMode,
       mainSubjectIndex,
       mainSubjectName,
@@ -319,18 +471,53 @@ export default function Step3DataVerification({
       totalStudentScore,
       cutoff2025: c25,
       cutoff2026: c26,
-      cutoff2024: c25, // Tương thích ngược với các module cũ
+      cutoff2024: c25,
       avgCutoff,
       scoreGap: actualGap,
+      admissionReflection: admissionReflection.trim(),
+      admissionSource: admissionSource.trim(),
+      admissionDate,
+      admissionNotFound,
+
+      // 2. Yêu cầu học tập và công việc
+      academicRequirement1: academicRequirement1.trim(),
+      academicRequirement2: academicRequirement2.trim(),
+      academicDifficulty: academicDifficulty.trim(),
+      skillsReflection: skillsReflection.trim(),
+      skillsSource: skillsSource.trim(),
+      skillsDate,
+      skillsNotFound,
+
+      // 3. Chi phí học tập
+      trainingDuration: Number(trainingDuration) || 4,
       tuitionFee: cleanedTuition,
+      monthlyLivingCost: cleanedMonthlyLiving,
+      totalEstimatedTuition,
+      financialFeasibility,
+      financialFeasibilityLabel: FINANCIAL_FEASIBILITY_OPTIONS.find(f => f.id === financialFeasibility)?.label || financialFeasibility,
+      financialReflection: financialReflection.trim(),
+      costSource: costSource.trim(),
+      costDate,
+      costNotFound,
+
+      // 4. Cơ hội việc làm
+      targetJobRole: targetJobRole.trim(),
+      jobRequirement1: jobRequirement1.trim(),
+      jobRequirement2: jobRequirement2.trim(),
+      employmentOpportunityInfo: employmentOpportunityInfo.trim(),
       employmentRate: cleanedEmployment,
-      laborMarketTrend,
-      unemploymentReasons,
-      reflectionText: reflectionText.trim(),
+      jobReflection: jobReflection.trim(),
+      jobSource: jobSource.trim(),
+      jobDate,
+      jobNotFound,
+
+      // Cuối bước: Tổng kết
+      whatLearnedText: whatLearnedText.trim(),
+      mentorQuestionsText: mentorQuestionsText.trim(),
+      reflectionText: combinedReflection,
+
       triageDecision: requiresInDepth ? 'In-depth' : 'Fast-Track',
       pathway: 'academic',
-      targetMajor: userProfile.targetMajor || 'Chưa xác định',
-      targetSchool: userProfile.targetSchool || 'Chưa xác định',
       timestamp: new Date().toISOString()
     };
 
@@ -338,13 +525,14 @@ export default function Step3DataVerification({
     try {
       localStorage.setItem('cbas_step3_triage', JSON.stringify(resultData));
       localStorage.removeItem('cbas_step3_vocational');
-      localStorage.setItem('cbas_step3_reflection', reflectionText.trim());
+      localStorage.setItem('cbas_step3_reflection', combinedReflection);
+      
       const scaleLabel = `/${maxScale}đ`;
       const weightDesc = weightMode === 'scale40' ? ' (Thang 40)' : (weightMode === 'scale30_converted' ? ' (Quy đổi thang 30)' : '');
       const step3Evidence = {
         cutoff_score: `${resultData.targetCombination}${weightDesc}: ${resultData.totalStudentScore}${scaleLabel} vs Chuẩn TB ${resultData.avgCutoff}${scaleLabel} (Lệch: ${resultData.scoreGap > 0 ? `+${resultData.scoreGap}` : resultData.scoreGap}đ)`,
-        tuition: `${resultData.tuitionFee} triệu/năm`,
-        employment_rate: `${resultData.employmentRate}% (Xu thế: ${resultData.laborMarketTrend})`,
+        tuition: `${resultData.tuitionFee} triệu/năm (${resultData.trainingDuration} năm)`,
+        employment_rate: `${resultData.employmentRate > 0 ? `${resultData.employmentRate}%` : 'Đang khảo sát'} (Vị trí: ${resultData.targetJobRole || 'Cử nhân/Kỹ sư'})`,
         triage: resultData,
         timestamp: new Date().toLocaleString(),
         verified_at: new Date().toISOString()
@@ -362,28 +550,73 @@ export default function Step3DataVerification({
 
     setTriageResult(resultData);
     setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleResetStep3 = () => {
-    if (window.confirm("Em có muốn làm lại Bước 3 (xóa số liệu đối chứng hiện tại để nhập lại từ đầu) không?")) {
+    if (window.confirm('Em có chắc chắn muốn xóa toàn bộ thông tin đối chứng của Bước 3 để làm lại từ đầu không?')) {
       try {
-        localStorage.removeItem('cbas_step3_evidence');
-        localStorage.removeItem('career_evidence_task');
         localStorage.removeItem('cbas_step3_triage');
-        localStorage.removeItem('cbas_score_gap');
-        localStorage.removeItem('cbas_step3_vocational');
+        localStorage.removeItem('cbas_step3_evidence');
         localStorage.removeItem('cbas_step3_reflection');
+        localStorage.removeItem('career_evidence_task');
       } catch (e) {}
+
+      // Reset Phần 1
+      setAdmissionSchool(userProfile.targetSchool || '');
+      setAdmissionMajor(userProfile.targetMajor || '');
+      setAdmissionMethod('THPT_EXAM');
+      setCustomAdmissionMethod('');
+      setTargetCombination('A00');
+      setCustomCombination('');
+      setCustomSubject1('');
+      setCustomSubject2('');
+      setCustomSubject3('');
+      setAdditionalConditions('');
       setScoreSubject1('');
       setScoreSubject2('');
       setScoreSubject3('');
       setCutoff2025('');
       setCutoff2026('');
+      setAdmissionReflection('');
+      setAdmissionSource('Đề án tuyển sinh chính thức của trường');
+      setAdmissionDate(todayStr);
+      setAdmissionNotFound(false);
+
+      // Reset Phần 2
+      setAcademicRequirement1('');
+      setAcademicRequirement2('');
+      setAcademicDifficulty('');
+      setSkillsReflection('');
+      setSkillsSource('Khung chương trình đào tạo & Phỏng vấn người trong nghề');
+      setSkillsDate(todayStr);
+      setSkillsNotFound(false);
+
+      // Reset Phần 3
+      setTrainingDuration('4');
       setTuitionFee('');
+      setMonthlyLivingCost('');
+      setFinancialFeasibility('CAN_AFFORD');
+      setFinancialReflection('');
+      setCostSource('Thông báo học phí 3 công khai & Khảo sát sinh hoạt thực tế');
+      setCostDate(todayStr);
+      setCostNotFound(false);
+
+      // Reset Phần 4
+      setTargetJobRole('');
+      setJobRequirement1('');
+      setJobRequirement2('');
+      setEmploymentOpportunityInfo('');
       setEmploymentRate('');
-      setLaborMarketTrend('balanced');
-      setUnemploymentReasons([]);
-      setReflectionText('');
+      setJobReflection('');
+      setJobSource('Báo cáo việc làm sinh viên tốt nghiệp & Tin tuyển dụng TopCV/VietnamWorks');
+      setJobDate(todayStr);
+      setJobNotFound(false);
+
+      // Reset Cuối bước
+      setWhatLearnedText('');
+      setMentorQuestionsText('');
+
       setTriageResult(null);
       setSubmitted(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -410,75 +643,41 @@ export default function Step3DataVerification({
     }
   };
 
-  React.useEffect(() => {
-    window.goToStep = (step) => {
-      if (step === 5) handleCompleteAction('STEP_5');
-      else if (step === 4) handleCompleteAction('STEP_4');
-    };
-    return () => {
-      delete window.goToStep;
-    };
-  }, [triageResult]);
-
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-slate-50 min-h-screen text-slate-800 font-sans">
+    <div className="max-w-4xl mx-auto p-4 md:p-6 bg-slate-50 min-h-screen text-slate-800 font-sans">
       {/* HEADER SECTION */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-6">
         <div className="flex items-center space-x-3 mb-2">
-          <span className="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full uppercase tracking-wider">
-            Giai đoạn 3 / Quy trình Can thiệp 5 Bước
+          <span className="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-full uppercase tracking-wider">
+            Bước 3 / Quy trình Can thiệp 5 Bước SocraCareer
           </span>
-          <span className="text-xs text-slate-400">SocraCareer KHKT 2026 Protocol</span>
+          <span className="text-xs text-slate-500">Mô hình Đối chứng Dữ liệu Khách quan</span>
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-2">
-          Đối Chứng Dữ Liệu Đề Án Tuyển Sinh & Thị Trường Lao Động
+        <h1 className="text-2xl font-black text-slate-900 mb-2">
+          Đối Chứng Dữ Liệu Đề Án Tuyển Sinh & Thực Tế Nghề Nghiệp
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed mb-4">
-          Thay vì suy đoán chủ quan, em hãy tạm rời trang web, mở tab mới để tra cứu các nguồn dữ liệu chính thức, 
-          sau đó cập nhật số liệu khách quan vào biểu mẫu đối chứng dưới đây.
+          Thay vì suy đoán chủ quan, em hãy tra cứu các nguồn tài liệu chính thức (Đề án tuyển sinh 3 công khai, thông báo học phí, báo cáo việc làm) 
+          và hoàn thành bảng đối chứng 4 phần bên dưới để nhận diện rõ cơ hội và rào cản thực tế.
         </p>
 
-        {/* HỘP HƯỚNG DẪN TRA CỨU GOOGLE DỰA TRÊN DỮ LIỆU HỒ SƠ */}
-        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              🔍 Hướng Dẫn Tra Cứu Dữ Liệu Thực Tế Trên Google:
-            </p>
-            <a
-              href="https://www.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition"
-            >
-              Mở Google Trong Tab Mới ↗
-            </a>
+        {/* CÔNG CỤ HỖ TRỢ TRA CỨU NHANH */}
+        <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-slate-700">
+            <Search className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>
+              Mục tiêu hiện tại: <strong className="text-slate-900">{admissionMajor || userProfile.targetMajor || 'Chưa xác định'}</strong> tại <strong className="text-slate-900">{admissionSchool || userProfile.targetSchool || 'Đại học mục tiêu'}</strong>
+            </span>
           </div>
-          
-          <p className="text-xs text-slate-500 mb-2.5">
-            Em hãy mở tab mới và tìm kiếm bằng các từ khóa gợi ý bên dưới để có số liệu chính xác nhất:
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-            {/* Gợi ý 1: Điểm chuẩn & Học phí */}
-            <div className="p-2.5 bg-white rounded-lg border border-slate-200">
-              <span className="font-bold text-indigo-700 block mb-1">
-                1. Tra cứu Điểm chuẩn & Học phí:
-              </span>
-              <code className="text-[11px] bg-slate-100 text-slate-800 px-2 py-1 rounded block font-mono">
-                "Điểm chuẩn Đề án tuyển sinh {userProfile.targetMajor || 'ngành học'} {userProfile.targetSchool || 'trường đại học'}"
-              </code>
-            </div>
-
-            {/* Gợi ý 2: Báo cáo việc làm */}
-            <div className="p-2.5 bg-white rounded-lg border border-slate-200">
-              <span className="font-bold text-emerald-700 block mb-1">
-                2. Tra cứu Tỷ lệ Việc làm & Khảo sát sinh viên:
-              </span>
-              <code className="text-[11px] bg-slate-100 text-slate-800 px-2 py-1 rounded block font-mono">
-                "Báo cáo ba công khai việc làm {userProfile.targetSchool || 'trường đại học'}"
-              </code>
-            </div>
-          </div>
+          <a
+            href={`https://www.google.com/search?q=${encodeURIComponent(`"Đề án tuyển sinh" "học phí" "${admissionSchool || userProfile.targetSchool || 'đại học'}" "${admissionMajor || userProfile.targetMajor || 'ngành'}"`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition shrink-0 shadow-xs"
+          >
+            <span>Tra cứu trên Google</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
 
@@ -486,564 +685,863 @@ export default function Step3DataVerification({
       {!submitted ? (
         <form onSubmit={handleProcessTriage} className="space-y-6">
           
-          {/* KHỐI 1: HIỆN THỰC ĐIỂM CHUẨN & NĂNG LỰC TỔ HỢP */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center">
-              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs mr-2">1</span>
-              Hiện Thực Điểm Chuẩn & Năng Lực Tổ Hợp Xét Tuyển
-            </h2>
-            <p className="text-xs text-slate-500 mb-3">
-              Ngành mục tiêu: <span className="font-bold text-slate-800">{userProfile.targetMajor || 'Chưa xác định'}</span> tại <span className="font-bold text-slate-800">{userProfile.targetSchool || 'Chưa xác định'}</span>
-            </p>
-
-            {/* LƯU Ý CƠ CHẾ TUYỂN SINH MỚI THEO GDPT 2018 */}
-            <div className="mb-4 p-3 bg-indigo-50/80 rounded-xl border border-indigo-200 text-xs text-indigo-900 flex items-start gap-2">
-              <span className="text-base leading-none mt-0.5">💡</span>
-              <div className="space-y-0.5">
-                <span className="font-bold">Cơ chế tuyển sinh mới theo Chương trình GDPT 2018:</span>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Các trường đại học mở rộng nhiều tổ hợp tự chọn (như Tin học, GDKT&PL). Nếu ngành em chọn áp dụng <strong>môn trọng số nhân hệ số 2</strong> (Toán ở khối Kinh tế/Kỹ thuật, Ngoại ngữ ở khối Ngôn ngữ/Sư phạm) hoặc <strong>chuẩn điều kiện môn Ngoại ngữ</strong>, hãy đối chứng trực tiếp với đề án tuyển sinh 3 năm gần nhất để chọn tổ hợp có lợi thế điểm số cao nhất cho học bạ của mình.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Tổ hợp môn xét tuyển chính thức:
+          {/* ========================================================================= */}
+          {/* PHẦN 1: ĐIỀU KIỆN XÉT TUYỂN */}
+          {/* ========================================================================= */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div className="border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+                  Điều Kiện Xét Tuyển
+                </h2>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 hover:text-indigo-600">
+                  <input
+                    type="checkbox"
+                    checked={admissionNotFound}
+                    onChange={(e) => setAdmissionNotFound(e.target.checked)}
+                    className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                  />
+                  <span>Chưa tìm được thông tin</span>
                 </label>
-                <select
-                  value={targetCombination}
-                  onChange={(e) => setTargetCombination(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none font-semibold text-slate-800"
-                >
-                  {combinationOptions.map((opt) => (
-                    <option key={opt.code} value={opt.code}>{opt.name}</option>
-                  ))}
-                </select>
               </div>
-
-              {targetCombination === 'OTHER' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Nhập mã tổ hợp tự chọn:
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="VD: C01, B08..."
-                    value={customCombination}
-                    onChange={(e) => setCustomCombination(e.target.value)}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                    required
-                  />
-                </div>
-              )}
+              <p className="text-xs text-slate-500 mt-0.5">
+                Trường, ngành, phương thức tuyển sinh, tổ hợp môn và điểm chuẩn 2 năm gần nhất.
+              </p>
             </div>
 
-            {targetCombination === 'OTHER' && (
-              <div className="grid grid-cols-3 gap-2 mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <div>
-                  <span className="text-[11px] font-bold text-slate-600 block mb-1">Tên Môn 1:</span>
-                  <input
-                    type="text"
-                    placeholder="VD: Toán"
-                    value={customSubject1}
-                    onChange={(e) => setCustomSubject1(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold text-slate-600 block mb-1">Tên Môn 2:</span>
-                  <input
-                    type="text"
-                    placeholder="VD: Ngữ văn"
-                    value={customSubject2}
-                    onChange={(e) => setCustomSubject2(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold text-slate-600 block mb-1">Tên Môn 3:</span>
-                  <input
-                    type="text"
-                    placeholder="VD: Tiếng Anh"
-                    value={customSubject3}
-                    onChange={(e) => setCustomSubject3(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
-                  />
-                </div>
+            {admissionNotFound && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Đang đánh dấu: Chưa tìm được thông tin chính thức.</strong> Em vẫn có thể điền các số liệu dự kiến nếu có, hoặc để trống để đối chất trực tiếp với Mentor tại Bước 4.
+                </span>
               </div>
             )}
 
-            {/* CƠ CHẾ TÍNH ĐIỂM & MÔN TRỌNG SỐ (MÔN CHÍNH NHÂN HỆ SỐ 2) */}
-            <div className="mb-4 p-4 bg-slate-50/90 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
-              
-              {/* BANNER TỰ ĐỘNG CHO ĐẠI HỌC NHA TRANG */}
-              {isTargetNhaTrang && (
-                <div className="p-3 bg-amber-500/15 border-2 border-amber-400 rounded-xl flex items-center justify-between text-xs text-amber-950 shadow-xs flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl">⭐</span>
-                    <div>
-                      <span className="font-extrabold text-amber-900 block text-xs">
-                        Đã kích hoạt: Thang điểm 40 cho {userProfile.targetSchool || 'ĐH Nha Trang'} (Môn chính nhân hệ số 2)
-                      </span>
-                      <span className="text-[11px] text-amber-800">
-                        Ngành Marketing & các ngành tại ĐH Nha Trang tính theo thang 40. Điểm học bạ của em sẽ được nhân hệ số 2 môn chính để đối chiếu chuẩn xác.
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setWeightMode('scale40')}
-                    className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-lg text-xs cursor-pointer shadow-xs"
-                  >
-                    {weightMode === 'scale40' ? '✓ Đang dùng Thang 40' : '👉 Bấm chuyển Thang 40'}
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between flex-wrap gap-1">
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <span>⚖️ Chọn quy chế tính điểm xét tuyển của trường (Bấm vào thẻ bên dưới):</span>
-                </label>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-extrabold border ${
-                  weightMode === 'scale40' 
-                    ? 'bg-amber-100 text-amber-900 border-amber-300 ring-2 ring-amber-200' 
-                    : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                }`}>
-                  Đang chọn: <strong>Thang {maxScale} điểm</strong>
-                </span>
+            {/* 1.1 Trường, ngành & phương thức xét tuyển */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Trường đại học / cơ sở đào tạo:</label>
+                <input
+                  type="text"
+                  value={admissionSchool}
+                  onChange={(e) => setAdmissionSchool(e.target.value)}
+                  placeholder="VD: Trường ĐH Nha Trang"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  required
+                />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {/* 1. THANG 30 CHUẨN */}
-                <button
-                  type="button"
-                  onClick={() => setWeightMode('standard')}
-                  className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer relative ${
-                    weightMode === 'standard'
-                      ? 'bg-indigo-600 text-white font-bold shadow-md ring-2 ring-indigo-300 border-indigo-600'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black">📘 Thang 30 chuẩn</span>
-                    <span className="text-xs">{weightMode === 'standard' ? '🔘' : '⚪'}</span>
-                  </div>
-                  <div className={`text-[11px] ${weightMode === 'standard' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                    3 môn hệ số 1 (M1 + M2 + M3)
-                  </div>
-                  <div className={`mt-1.5 text-[10px] font-bold inline-block px-1.5 py-0.5 rounded ${
-                    weightMode === 'standard' ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    {weightMode === 'standard' ? '✓ Đang áp dụng' : 'Bấm để chọn'}
-                  </div>
-                </button>
-
-                {/* 2. THANG 40 ĐIỂM (ĐH NHA TRANG) */}
-                <button
-                  type="button"
-                  onClick={() => setWeightMode('scale40')}
-                  className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer relative ${
-                    weightMode === 'scale40'
-                      ? 'bg-amber-500 text-slate-950 font-black shadow-lg ring-3 ring-amber-300 border-amber-500'
-                      : 'bg-white border-amber-300 text-slate-800 hover:border-amber-500 hover:bg-amber-50/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs font-black">⭐ Thang 40 điểm</span>
-                      <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold uppercase ${
-                        weightMode === 'scale40' ? 'bg-slate-950 text-amber-300' : 'bg-amber-100 text-amber-900 border border-amber-300'
-                      }`}>
-                        ĐH Nha Trang
-                      </span>
-                    </div>
-                    <span className="text-xs">{weightMode === 'scale40' ? '🔘' : '⚪'}</span>
-                  </div>
-                  <div className={`text-[11px] font-medium ${weightMode === 'scale40' ? 'text-slate-900' : 'text-slate-600'}`}>
-                    Môn chính × 2 + 2 môn còn lại
-                  </div>
-                  <div className={`mt-1.5 text-[10px] font-black inline-block px-2 py-0.5 rounded ${
-                    weightMode === 'scale40' ? 'bg-slate-950 text-amber-300' : 'bg-amber-500 text-slate-950'
-                  }`}>
-                    {weightMode === 'scale40' ? '✓ ĐANG ÁP DỤNG THANG 40' : '👉 BẤM CHỌN THANG 40'}
-                  </div>
-                </button>
-
-                {/* 3. QUY ĐỔI THANG 30 */}
-                <button
-                  type="button"
-                  onClick={() => setWeightMode('scale30_converted')}
-                  className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer relative ${
-                    weightMode === 'scale30_converted'
-                      ? 'bg-sky-600 text-white font-bold shadow-md ring-2 ring-sky-300 border-sky-600'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black">📐 Quy đổi Thang 30</span>
-                    <span className="text-xs">{weightMode === 'scale30_converted' ? '🔘' : '⚪'}</span>
-                  </div>
-                  <div className={`text-[11px] ${weightMode === 'scale30_converted' ? 'text-sky-100' : 'text-slate-500'}`}>
-                    Chuẩn Bộ GD&ĐT: (Mchính x 2 + ...) × 3 / 4
-                  </div>
-                  <div className={`mt-1.5 text-[10px] font-bold inline-block px-1.5 py-0.5 rounded ${
-                    weightMode === 'scale30_converted' ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    {weightMode === 'scale30_converted' ? '✓ Đang áp dụng' : 'Bấm để chọn'}
-                  </div>
-                </button>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Ngành xét tuyển:</label>
+                <input
+                  type="text"
+                  value={admissionMajor}
+                  onChange={(e) => setAdmissionMajor(e.target.value)}
+                  placeholder="VD: Công nghệ Thông tin"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  required
+                />
               </div>
 
-              {/* BỘ CHỌN MÔN CHÍNH KHI ÁP DỤNG HỆ SỐ 2 */}
-              {weightMode !== 'standard' && (
-                <div className="pt-2 border-t border-slate-200">
-                  <span className="block text-[11px] font-bold text-slate-700 mb-1.5">
-                    👉 Bấm chọn môn trọng số nhân hệ số 2 trong tổ hợp:
-                  </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[1, 2, 3].map((idx) => {
-                      const sName = subjectNames[idx - 1] || `Môn ${idx}`;
-                      const isSelected = mainSubjectIndex === idx;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setMainSubjectIndex(idx)}
-                          className={`p-2 rounded-lg border text-center transition-all cursor-pointer text-xs ${
-                            isSelected
-                              ? 'bg-amber-500 text-slate-950 font-black border-amber-600 shadow-xs ring-2 ring-amber-300'
-                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 font-medium'
-                          }`}
-                        >
-                          <div className="truncate font-bold">{sName}</div>
-                          <div className="text-[10px] opacity-90 mt-0.5">
-                            {isSelected ? '⭐ Hệ số 2' : 'Hệ số 1'}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Phương thức xét tuyển:</label>
+                <select
+                  value={admissionMethod}
+                  onChange={(e) => setAdmissionMethod(e.target.value)}
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                >
+                  {ADMISSION_METHODS.map(m => (
+                    <option key={m.id} value={m.id}>{m.label}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* ĐIỂM 3 MÔN TRONG TỔ HỢP */}
-            <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 mb-4">
-              <label className="block text-xs font-bold text-indigo-900 mb-2">
-                Nhập điểm trung bình học kỳ gần nhất của 3 môn thuộc tổ hợp trên:
-              </label>
-              <div className="grid grid-cols-3 gap-3">
+            {admissionMethod === 'OTHER' && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Mô tả phương thức xét tuyển khác:</label>
+                <input
+                  type="text"
+                  value={customAdmissionMethod}
+                  onChange={(e) => setCustomAdmissionMethod(e.target.value)}
+                  placeholder="VD: Thi tuyển năng khiếu kết hợp điểm thi..."
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                />
+              </div>
+            )}
+
+            {/* 1.2 Tổ hợp, điều kiện phụ & Điểm chuẩn 2 năm */}
+            <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-200 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] text-slate-700 font-bold truncate">
-                      1. {subjectNames[0] || 'Môn 1'}
-                    </span>
-                    {weightMode !== 'standard' && mainSubjectIndex === 1 && (
-                      <span className="text-[9px] font-extrabold bg-amber-500 text-white px-1.5 py-0.2 rounded-full">
-                        x2
-                      </span>
-                    )}
-                  </div>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    max="10"
-                    placeholder="VD: 7.5"
-                    value={scoreSubject1}
-                    onChange={(e) => setScoreSubject1(e.target.value)}
-                    className={`w-full p-2 bg-white border rounded-lg text-sm text-center font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                      weightMode !== 'standard' && mainSubjectIndex === 1
-                        ? 'border-amber-400 ring-2 ring-amber-300 bg-amber-50/20'
-                        : 'border-slate-300'
-                    }`}
-                    required
-                  />
+                  <label className="block font-bold text-slate-700 mb-1">Tổ hợp môn xét tuyển:</label>
+                  <select
+                    value={targetCombination}
+                    onChange={(e) => setTargetCombination(e.target.value)}
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  >
+                    {combinationOptions.map(opt => (
+                      <option key={opt.code} value={opt.code}>{opt.name}</option>
+                    ))}
+                  </select>
                 </div>
+
                 <div>
-                  <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] text-slate-700 font-bold truncate">
-                      2. {subjectNames[1] || 'Môn 2'}
-                    </span>
-                    {weightMode !== 'standard' && mainSubjectIndex === 2 && (
-                      <span className="text-[9px] font-extrabold bg-amber-500 text-white px-1.5 py-0.2 rounded-full">
-                        x2
-                      </span>
-                    )}
-                  </div>
+                  <label className="block font-bold text-slate-700 mb-1">Điều kiện phụ xét tuyển (nếu có):</label>
                   <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    max="10"
-                    placeholder="VD: 6.5"
-                    value={scoreSubject2}
-                    onChange={(e) => setScoreSubject2(e.target.value)}
-                    className={`w-full p-2 bg-white border rounded-lg text-sm text-center font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                      weightMode !== 'standard' && mainSubjectIndex === 2
-                        ? 'border-amber-400 ring-2 ring-amber-300 bg-amber-50/20'
-                        : 'border-slate-300'
-                    }`}
-                    required
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] text-slate-700 font-bold truncate">
-                      3. {subjectNames[2] || 'Môn 3'}
-                    </span>
-                    {weightMode !== 'standard' && mainSubjectIndex === 3 && (
-                      <span className="text-[9px] font-extrabold bg-amber-500 text-white px-1.5 py-0.2 rounded-full">
-                        x2
-                      </span>
-                    )}
-                  </div>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    max="10"
-                    placeholder="VD: 6.0"
-                    value={scoreSubject3}
-                    onChange={(e) => setScoreSubject3(e.target.value)}
-                    className={`w-full p-2 bg-white border rounded-lg text-sm text-center font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                      weightMode !== 'standard' && mainSubjectIndex === 3
-                        ? 'border-amber-400 ring-2 ring-amber-300 bg-amber-50/20'
-                        : 'border-slate-300'
-                    }`}
-                    required
+                    type="text"
+                    value={additionalConditions}
+                    onChange={(e) => setAdditionalConditions(e.target.value)}
+                    placeholder="VD: Môn Ngoại ngữ ≥ 6.5, sơ tuyển năng khiếu, học lực cả năm đạt loại Tốt..."
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
               </div>
 
-              {/* TỔNG ĐIỂM HỌC BẠ TỰ ĐỘNG & CHI TIẾT CÔNG THỨC */}
-              <div className="mt-3 pt-2 border-t border-indigo-100 text-xs space-y-1.5">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-700 font-bold">Tổng điểm tổ hợp ước tính của em:</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className={`font-black text-lg px-3 py-0.5 rounded-lg border shadow-xs ${
-                      weightMode === 'scale40'
-                        ? 'bg-amber-100 text-amber-950 border-amber-300 ring-2 ring-amber-200'
-                        : 'bg-indigo-100 text-indigo-900 border-indigo-300'
-                    }`}>
-                      {totalStudentScore} / {maxScale} điểm
-                    </span>
-                    {weightMode === 'scale40' && (
-                      <span className="text-[10px] bg-amber-500 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">
-                        Thang 40
-                      </span>
-                    )}
+              {targetCombination === 'OTHER' && (
+                <div className="grid grid-cols-3 gap-2 p-3 bg-white rounded-xl border border-slate-200 text-xs">
+                  <div>
+                    <span className="font-bold text-slate-600 block mb-1">Môn 1:</span>
+                    <input
+                      type="text"
+                      placeholder="VD: Toán"
+                      value={customSubject1}
+                      onChange={(e) => setCustomSubject1(e.target.value)}
+                      className="w-full p-1.5 border border-slate-300 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-600 block mb-1">Môn 2:</span>
+                    <input
+                      type="text"
+                      placeholder="VD: Vật lý"
+                      value={customSubject2}
+                      onChange={(e) => setCustomSubject2(e.target.value)}
+                      className="w-full p-1.5 border border-slate-300 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-600 block mb-1">Môn 3:</span>
+                    <input
+                      type="text"
+                      placeholder="VD: Tiếng Anh"
+                      value={customSubject3}
+                      onChange={(e) => setCustomSubject3(e.target.value)}
+                      className="w-full p-1.5 border border-slate-300 rounded-lg text-xs"
+                    />
                   </div>
                 </div>
-                {calculationDetails && (
-                  <div className="text-[11px] text-indigo-700 font-mono bg-indigo-50 p-1.5 rounded border border-indigo-100/80 flex items-center gap-1.5">
-                    <span>💡</span>
-                    <span>Công thức: <strong>{calculationDetails}</strong></span>
+              )}
+
+              {/* Tùy chọn Thang điểm & Môn trọng số */}
+              <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/80 text-xs space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-indigo-900">Quy tắc tính điểm của trường/ngành mục tiêu:</span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWeightMode('standard')}
+                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition text-[11px] ${
+                        weightMode === 'standard' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-300'
+                      }`}
+                    >
+                      Thang 30 chuẩn
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWeightMode('scale40')}
+                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition text-[11px] ${
+                        weightMode === 'scale40' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-300'
+                      }`}
+                    >
+                      Thang 40 (Môn chính × 2)
+                    </button>
+                  </div>
+                </div>
+
+                {weightMode === 'scale40' && (
+                  <div className="flex items-center gap-2 pt-1 border-t border-indigo-100">
+                    <span className="text-slate-700">Chọn môn nhân hệ số 2:</span>
+                    <select
+                      value={mainSubjectIndex}
+                      onChange={(e) => setMainSubjectIndex(Number(e.target.value))}
+                      className="p-1 bg-white border border-indigo-300 rounded text-xs font-bold text-indigo-800"
+                    >
+                      <option value={1}>{subjectNames[0] || 'Môn 1'}</option>
+                      <option value={2}>{subjectNames[1] || 'Môn 2'}</option>
+                      <option value={3}>{subjectNames[2] || 'Môn 3'}</option>
+                    </select>
                   </div>
                 )}
               </div>
+
+              {/* Điểm 3 môn học sinh & Điểm chuẩn 2 năm */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                {/* Cột trái: Điểm học sinh */}
+                <div className="space-y-2">
+                  <span className="font-bold text-slate-700 text-xs block">
+                    Điểm học bạ hoặc dự kiến thi của em (3 môn):
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <span className="text-[11px] text-slate-500 block truncate">{subjectNames[0] || 'Môn 1'}:</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        max="10"
+                        value={scoreSubject1}
+                        onChange={(e) => setScoreSubject1(e.target.value)}
+                        placeholder="VD: 8.0"
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-center font-bold text-indigo-700 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-slate-500 block truncate">{subjectNames[1] || 'Môn 2'}:</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        max="10"
+                        value={scoreSubject2}
+                        onChange={(e) => setScoreSubject2(e.target.value)}
+                        placeholder="VD: 7.5"
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-center font-bold text-indigo-700 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-slate-500 block truncate">{subjectNames[2] || 'Môn 3'}:</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        max="10"
+                        value={scoreSubject3}
+                        onChange={(e) => setScoreSubject3(e.target.value)}
+                        placeholder="VD: 7.0"
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-center font-bold text-indigo-700 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-1 text-xs">
+                    <span className="text-slate-600 font-semibold">Tổng điểm ước tính:</span>
+                    <span className="font-black text-indigo-800 text-sm bg-white px-2.5 py-0.5 rounded border border-indigo-200">
+                      {totalStudentScore} / {maxScale}đ
+                    </span>
+                  </div>
+                </div>
+
+                {/* Cột phải: Điểm chuẩn 2 năm gần nhất */}
+                <div className="space-y-2">
+                  <span className="font-bold text-slate-700 text-xs block">
+                    Điểm chuẩn hai năm gần nhất (Thang {maxScale}):
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Năm 2025:</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        max={maxScale}
+                        value={cutoff2025}
+                        onChange={(e) => setCutoff2025(e.target.value)}
+                        placeholder={maxScale === 40 ? "VD: 28.0" : "VD: 24.5"}
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-center font-bold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Năm 2026 (hoặc 2024):</span>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        max={maxScale}
+                        value={cutoff2026}
+                        onChange={(e) => setCutoff2026(e.target.value)}
+                        placeholder={maxScale === 40 ? "VD: 28.5" : "VD: 25.0"}
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-center font-bold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-1 text-xs">
+                    <span className="text-slate-600 font-semibold">Điểm chuẩn TB 2 năm:</span>
+                    <span className="font-black text-slate-900 text-sm bg-white px-2.5 py-0.5 rounded border border-slate-300">
+                      {avgCutoff > 0 ? `${avgCutoff} / ${maxScale}đ` : '--'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* NGUYÊN TẮC QUAN TRỌNG: CHỈ SO SÁNH ĐIỂM KHI CÙNG PHƯƠNG THỨC & THANG ĐIỂM */}
+              <div className="p-3 bg-amber-50/90 rounded-xl border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <strong className="block">Nguyên tắc chuẩn hóa số liệu đối chiếu:</strong>
+                  <span>
+                    Chỉ so sánh chênh lệch điểm (Δ Điểm) khi điểm của học sinh (học bạ hoặc thi thử) được tính theo <strong>cùng phương thức xét tuyển và cùng thang điểm ({maxScale} điểm)</strong> với điểm chuẩn của trường.
+                  </span>
+                </div>
+              </div>
+
+              {/* CHỈ BÁO REAL-TIME CHÊNH LỆCH ĐIỂM */}
+              {scoreGap !== null && (
+                <div className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+                  scoreGap >= 0 ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'
+                }`}>
+                  <div>
+                    <span className="font-black block text-sm">
+                      {scoreGap >= 0 ? '✓ Điểm số tương thích an toàn' : '⚠️ Cảnh báo khoảng cách điểm sàn'}
+                    </span>
+                    <span className="text-[11.5px] opacity-90">
+                      {scoreGap >= 0 
+                        ? `Điểm của em đang cao hơn mức điểm chuẩn trung bình +${scoreGap} điểm (Thang ${maxScale}).` 
+                        : `Điểm của em hiện tại đang thấp hơn điểm chuẩn trung bình ${Math.abs(scoreGap)} điểm (Thang ${maxScale}).`}
+                    </span>
+                  </div>
+                  <div className={`font-black text-base px-3 py-1 rounded-lg border bg-white ${
+                    scoreGap >= 0 ? 'text-emerald-700 border-emerald-200' : 'text-rose-700 border-rose-200'
+                  }`}>
+                    {scoreGap > 0 ? `+${scoreGap}` : scoreGap}đ
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* ĐIỂM CHUẨN 2 NĂM & HỌC PHÍ */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* CÂU HỎI ĐỐI CHIẾU PHẦN 1 */}
+            <div className="pt-2">
+              <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Câu hỏi đối chiếu: Em đã đáp ứng điều kiện nào, còn cần cải thiện điều gì?</span>
+              </label>
+              <textarea
+                rows={2}
+                value={admissionReflection}
+                onChange={(e) => setAdmissionReflection(e.target.value)}
+                placeholder="VD: Em đã đáp ứng điều kiện học bạ môn Toán và Lý trên 8.0, nhưng môn Tiếng Anh còn ở mức 6.0 cần cải thiện thêm 1-1.5 điểm nữa để an toàn..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"
+              />
+            </div>
+
+            {/* NGUỒN & NGÀY TRA CỨU PHẦN 1 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Điểm chuẩn Năm 2025 (Thang {maxScale}):
-                </label>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Nguồn tra cứu:</label>
                 <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  max={maxScale}
-                  placeholder={weightMode === 'scale40' ? "VD: 28.0 (Thang 40)" : "VD: 25.5"}
-                  value={cutoff2025}
-                  onChange={(e) => setCutoff2025(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                  required
+                  type="text"
+                  value={admissionSource}
+                  onChange={(e) => setAdmissionSource(e.target.value)}
+                  placeholder="VD: Đề án tuyển sinh chính thức trường năm 2025-2026"
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Điểm chuẩn Năm 2026 (Thang {maxScale}):
-                </label>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Ngày tra cứu:</label>
                 <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  max={maxScale}
-                  placeholder={weightMode === 'scale40' ? "VD: 28.5 (Thang 40)" : "VD: 26.0"}
-                  value={cutoff2026}
-                  onChange={(e) => setCutoff2026(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                  required
+                  type="date"
+                  value={admissionDate}
+                  onChange={(e) => setAdmissionDate(e.target.value)}
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                 />
               </div>
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Học phí ước tính (Triệu VNĐ/năm):
+          {/* ========================================================================= */}
+          {/* PHẦN 2: YÊU CẦU HỌC TẬP VÀ CÔNG VIỆC */}
+          {/* ========================================================================= */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div className="border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs">2</span>
+                  Yêu Cầu Học Tập Và Công Việc
+                </h2>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 hover:text-teal-600">
+                  <input
+                    type="checkbox"
+                    checked={skillsNotFound}
+                    onChange={(e) => setSkillsNotFound(e.target.checked)}
+                    className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                  />
+                  <span>Chưa tìm được thông tin</span>
                 </label>
-                <div className="relative">
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Hai yêu cầu quan trọng khi học/làm nghề và một khó khăn thực tế của công việc.
+              </p>
+            </div>
+
+            {skillsNotFound && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Đang đánh dấu: Chưa tìm được thông tin.</strong> Em có thể chuẩn bị câu hỏi để nhờ Mentor giải đáp tại buổi tham vấn Bước 4.
+                </span>
+              </div>
+            )}
+
+            {/* 2.1 Hai yêu cầu quan trọng */}
+            <div className="space-y-3 text-xs">
+              <span className="font-bold text-slate-800 block">
+                Hai yêu cầu quan trọng khi học và làm nghề này:
+              </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Yêu cầu 1 (VD: Ngoại ngữ, Kỹ năng giao tiếp, Khả năng tính toán...):
+                  </label>
                   <input
                     type="text"
-                    inputMode="decimal"
-                    placeholder="VD: 30"
+                    value={academicRequirement1}
+                    onChange={(e) => setAcademicRequirement1(e.target.value)}
+                    placeholder="VD: Tiếng Anh giao tiếp & đọc tài liệu kỹ thuật thành thạo"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Yêu cầu 2 (VD: Kỹ năng logic, tư duy trừu tượng, làm việc nhóm...):
+                  </label>
+                  <input
+                    type="text"
+                    value={academicRequirement2}
+                    onChange={(e) => setAcademicRequirement2(e.target.value)}
+                    placeholder="VD: Tư duy giải quyết vấn đề và tính kiên trì bền bỉ"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 2.2 Một khó khăn thực tế */}
+            <div className="text-xs">
+              <label className="block font-bold text-slate-800 mb-1">
+                Một khó khăn thực tế của việc học hoặc công việc:
+              </label>
+              <input
+                type="text"
+                value={academicDifficulty}
+                onChange={(e) => setAcademicDifficulty(e.target.value)}
+                placeholder="VD: Khối lượng bài vở thực hành nặng, thường xuyên phải tự cập nhật công nghệ mới, áp lực trực ca..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              />
+            </div>
+
+            {/* CÂU HỎI ĐỐI CHIẾU PHẦN 2 */}
+            <div className="pt-2">
+              <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-teal-600" />
+                <span>Câu hỏi đối chiếu: Em có điểm mạnh hoặc trải nghiệm nào phù hợp với các yêu cầu trên? Em cần rèn luyện thêm điều gì?</span>
+              </label>
+              <textarea
+                rows={2}
+                value={skillsReflection}
+                onChange={(e) => setSkillsReflection(e.target.value)}
+                placeholder="VD: Em có khả năng tự mày mò khá tốt và thích làm việc với máy tính. Tuy nhiên khả năng tập trung lâu và vốn từ tiếng Anh chuyên ngành còn hạn chế, em cần rèn luyện thêm..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"
+              />
+            </div>
+
+            {/* NGUỒN & NGÀY TRA CỨU PHẦN 2 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Nguồn tra cứu:</label>
+                <input
+                  type="text"
+                  value={skillsSource}
+                  onChange={(e) => setSkillsSource(e.target.value)}
+                  placeholder="VD: Khung chương trình đào tạo & Phỏng vấn người trong nghề"
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Ngày tra cứu:</label>
+                <input
+                  type="date"
+                  value={skillsDate}
+                  onChange={(e) => setSkillsDate(e.target.value)}
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* ========================================================================= */}
+          {/* PHẦN 3: CHI PHÍ HỌC TẬP */}
+          {/* ========================================================================= */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div className="border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">3</span>
+                  Chi Phí Học Tập
+                </h2>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 hover:text-emerald-600">
+                  <input
+                    type="checkbox"
+                    checked={costNotFound}
+                    onChange={(e) => setCostNotFound(e.target.checked)}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+                  />
+                  <span>Chưa tìm được thông tin</span>
+                </label>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Thời gian đào tạo, học phí dự kiến, chi phí sinh hoạt mỗi tháng và khả năng đáp ứng của gia đình.
+              </p>
+            </div>
+
+            {costNotFound && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Đang đánh dấu: Chưa tìm được thông tin học phí.</strong> Mentor tại Bước 4 sẽ hỗ trợ em tra cứu mức học phí thực tế theo quy chế tự chủ của trường.
+                </span>
+              </div>
+            )}
+
+            {/* 3.1 Thời gian đào tạo & học phí dự kiến */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Thời gian đào tạo chuẩn:</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    max="7"
+                    value={trainingDuration}
+                    onChange={(e) => setTrainingDuration(e.target.value)}
+                    placeholder="VD: 4"
+                    className="w-full p-2.5 pr-14 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold pointer-events-none">
+                    năm
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Học phí dự kiến (triệu VNĐ/năm):</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
                     value={tuitionFee}
                     onChange={(e) => setTuitionFee(e.target.value)}
-                    className="w-full p-2.5 pr-20 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                    required
+                    placeholder="VD: 25.5"
+                    className="w-full p-2.5 pr-20 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold pointer-events-none">
                     triệu/năm
                   </span>
                 </div>
               </div>
-            </div>
 
-            {/* REAL-TIME VISUAL INDICATOR (KHOẢNG CÁCH ĐIỂM) */}
-            {scoreGap !== null && (
-              <div className={`mt-4 p-4 rounded-xl border text-xs flex flex-col md:flex-row md:items-center justify-between gap-3 ${
-                scoreGap >= 0 
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900' 
-                  : 'bg-rose-50 border-rose-300 text-rose-900'
-              }`}>
-                <div>
-                  <div className="font-extrabold text-sm flex items-center gap-2 mb-1">
-                    {scoreGap >= 0 ? (
-                      <span className="flex items-center gap-1 text-emerald-700">
-                        🌟 LỢI THẾ CẠNH TRANH RÕ RỆT
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-rose-700">
-                        ⚠️ CẢNH BÁO KHOẢNG CÁCH ĐIỂM SỐ
-                      </span>
-                    )}
-                    <span className="font-normal text-xs text-slate-500">
-                      (Điểm chuẩn TB 2 năm (2025 - 2026): {avgCutoff} / {maxScale} điểm)
-                    </span>
-                  </div>
-                  
-                  <p className="leading-relaxed">
-                    {scoreGap >= 0 ? (
-                      `Dữ liệu đối chứng ghi nhận em đang có lợi thế cạnh tranh rất tốt (+${scoreGap} điểm trên thang ${maxScale}) để hiện thực hóa mục tiêu ngành học mong muốn. Tuy nhiên, đề thi tốt nghiệp THPT luôn có độ phân hóa khắt khe hơn học bạ; hãy tiếp tục duy trì kỷ luật ôn tập và rèn luyện tâm lý phòng thi vững vàng để chuyển hóa trọn vẹn ưu thế này thành điểm số thực tế!`
-                    ) : (
-                      `Điểm học bạ hiện tại (${totalStudentScore} / ${maxScale} điểm) đang thấp hơn điểm chuẩn thực tế ${Math.abs(scoreGap)} điểm. Em cần tập trung bứt phá môn sở trường hoặc kích hoạt phương án nguyện vọng dự phòng vừa sức.`
-                    )}
-                  </p>
-                </div>
-
-                <div className={`font-black text-sm px-3.5 py-2 rounded-lg shrink-0 self-start md:self-center shadow-sm border text-center ${
-                  scoreGap >= 0 
-                    ? 'bg-white text-emerald-700 border-emerald-200' 
-                    : 'bg-white text-rose-700 border-rose-200'
-                }`}>
-                  <div>{scoreGap > 0 ? `+${scoreGap}` : scoreGap} điểm</div>
-                  <div className="text-[10px] text-slate-500 font-normal">Thang {maxScale}</div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Tổng học phí toàn khóa ước tính:</label>
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl font-black text-emerald-900 text-sm flex items-center justify-between">
+                  <span>{totalEstimatedTuition > 0 ? `${totalEstimatedTuition} triệu VNĐ` : '--'}</span>
+                  <span className="text-[10px] text-emerald-700 font-normal">({trainingDuration} năm)</span>
                 </div>
               </div>
-            )}
+            </div>
+
+            {/* 3.2 Chi phí sinh hoạt dự kiến mỗi tháng */}
+            <div className="text-xs">
+              <label className="block font-bold text-slate-700 mb-1">
+                Chi phí sinh hoạt dự kiến mỗi tháng (tiền phòng trọ, ăn uống, đi lại):
+              </label>
+              <div className="relative max-w-sm">
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={monthlyLivingCost}
+                  onChange={(e) => setMonthlyLivingCost(e.target.value)}
+                  placeholder="VD: 4.5"
+                  className="w-full p-2.5 pr-24 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold pointer-events-none">
+                  triệu/tháng
+                </span>
+              </div>
+            </div>
+
+            {/* 3.3 Khả năng đáp ứng (Chọn 1 trong 4 mức) */}
+            <div className="space-y-2 text-xs">
+              <span className="font-bold text-slate-800 block">
+                Khả năng đáp ứng chi phí của gia đình (Chọn 1 mức phù hợp nhất):
+              </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {FINANCIAL_FEASIBILITY_OPTIONS.map(opt => (
+                  <label
+                    key={opt.id}
+                    className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                      financialFeasibility === opt.id ? opt.color + ' ring-2 ring-emerald-500/30' : 'bg-slate-50/60 border-slate-200 hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="financialFeasibility"
+                      value={opt.id}
+                      checked={financialFeasibility === opt.id}
+                      onChange={(e) => setFinancialFeasibility(e.target.value)}
+                      className="mt-0.5 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <div className="space-y-0.5">
+                      <span className="font-extrabold text-xs block">{opt.label}</span>
+                      <p className="text-[11px] leading-relaxed opacity-90">{opt.desc}</p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* CÂU HỎI ĐỐI CHIẾU PHẦN 3 */}
+            <div className="pt-2">
+              <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Câu hỏi đối chiếu: Em dự kiến làm gì nếu chi phí vượt khả năng của gia đình?</span>
+              </label>
+              <textarea
+                rows={2}
+                value={financialReflection}
+                onChange={(e) => setFinancialReflection(e.target.value)}
+                placeholder="VD: Em sẽ tìm hiểu chính sách vay vốn sinh viên Ngân hàng CSXH, săn học bổng khuyến khích học tập, hoặc chọn phân hiệu đại học gần nhà để giảm tiền trọ..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+              />
+            </div>
+
+            {/* NGUỒN & NGÀY TRA CỨU PHẦN 3 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Nguồn tra cứu:</label>
+                <input
+                  type="text"
+                  value={costSource}
+                  onChange={(e) => setCostSource(e.target.value)}
+                  placeholder="VD: Thông báo học phí 3 công khai & Khảo sát sinh hoạt thực tế"
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Ngày tra cứu:</label>
+                <input
+                  type="date"
+                  value={costDate}
+                  onChange={(e) => setCostDate(e.target.value)}
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* KHỐI 2: TÌNH TRẠNG VIỆC LÀM & NHU CẦU THỊ TRƯỜNG */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center">
-              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs mr-2">2</span>
-              Hiện Thực Việc Làm & Xu Thế Nhân Lực
-            </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Đối chiếu với kỳ vọng thu nhập ban đầu của em: <span className="font-bold text-slate-800">{userProfile.expectedIncome || 'Chưa xác định'}</span>
-            </p>
+          {/* ========================================================================= */}
+          {/* PHẦN 4: CƠ HỘI VIỆC LÀM */}
+          {/* ========================================================================= */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div className="border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs">4</span>
+                  Cơ Hội Việc Làm
+                </h2>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 hover:text-sky-600">
+                  <input
+                    type="checkbox"
+                    checked={jobNotFound}
+                    onChange={(e) => setJobNotFound(e.target.checked)}
+                    className="rounded text-sky-600 focus:ring-sky-500 w-4 h-4"
+                  />
+                  <span>Chưa tìm được thông tin</span>
+                </label>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Vị trí công việc muốn làm sau tốt nghiệp, hai yêu cầu tuyển dụng người mới ra trường và thông tin cơ hội việc làm.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            {jobNotFound && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Đang đánh dấu: Chưa tìm được thông tin việc làm.</strong> Em có thể chuẩn bị câu hỏi để hỏi cụ thể Mentor trong phiên tham vấn Bước 4.
+                </span>
+              </div>
+            )}
+
+            {/* 4.1 Một vị trí công việc muốn làm sau tốt nghiệp */}
+            <div className="text-xs">
+              <label className="block font-bold text-slate-800 mb-1">
+                Một vị trí công việc em muốn làm sau khi tốt nghiệp:
+              </label>
+              <input
+                type="text"
+                value={targetJobRole}
+                onChange={(e) => setTargetJobRole(e.target.value)}
+                placeholder="VD: Kỹ sư lập trình Web, Chuyên viên phân tích tài chính doanh nghiệp, Dược sĩ bệnh viện..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none font-semibold text-slate-800"
+              />
+            </div>
+
+            {/* 4.2 Hai yêu cầu tuyển dụng đối với người mới ra trường */}
+            <div className="space-y-3 text-xs">
+              <span className="font-bold text-slate-800 block">
+                Hai yêu cầu tuyển dụng đối với người mới ra trường:
+              </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Yêu cầu tuyển dụng 1 (Bằng cấp, chứng chỉ, ngoại ngữ...):
+                  </label>
+                  <input
+                    type="text"
+                    value={jobRequirement1}
+                    onChange={(e) => setJobRequirement1(e.target.value)}
+                    placeholder="VD: Bằng cử nhân đúng chuyên ngành, chứng chỉ TOEIC 650+ hoặc IELTS 6.0"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Yêu cầu tuyển dụng 2 (Kinh nghiệm thực tập, dự án, kỹ năng mềm...):
+                  </label>
+                  <input
+                    type="text"
+                    value={jobRequirement2}
+                    onChange={(e) => setJobRequirement2(e.target.value)}
+                    placeholder="VD: Có sản phẩm hoặc dự án thực tế, thành thạo công cụ chuyên ngành"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 4.3 Thông tin cơ hội việc làm đã tìm được */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="md:col-span-2">
+                <label className="block font-bold text-slate-700 mb-1">
+                  Thông tin về cơ hội việc làm đã tìm được (nếu có):
+                </label>
+                <input
+                  type="text"
+                  value={employmentOpportunityInfo}
+                  onChange={(e) => setEmploymentOpportunityInfo(e.target.value)}
+                  placeholder="VD: Báo cáo việc làm của trường ghi nhận 90% có việc làm, thị trường đang cần tuyển nhiều..."
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                />
+              </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Tỷ lệ sinh viên có việc làm sau 1 năm (theo Báo cáo 3 công khai):
+                <label className="block font-bold text-slate-700 mb-1">
+                  Tỷ lệ việc làm sau 1 năm (%):
                 </label>
                 <div className="relative">
                   <input
                     type="number"
                     min="0"
                     max="100"
-                    placeholder="VD: 85"
                     value={employmentRate}
                     onChange={(e) => setEmploymentRate(e.target.value)}
-                    className="w-full p-2.5 pr-8 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                    required
+                    placeholder="VD: 88"
+                    className="w-full p-2.5 pr-8 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none text-center"
                   />
-                  <span className="absolute right-3 top-2.5 text-sm text-slate-400 font-bold">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">%</span>
                 </div>
               </div>
+            </div>
 
+            {/* CÂU HỎI ĐỐI CHIẾU PHẦN 4 */}
+            <div className="pt-2">
+              <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-sky-600" />
+                <span>Câu hỏi đối chiếu: Em cần chuẩn bị gì để đáp ứng yêu cầu công việc này? Điều gì em muốn hỏi thêm mentor?</span>
+              </label>
+              <textarea
+                rows={2}
+                value={jobReflection}
+                onChange={(e) => setJobReflection(e.target.value)}
+                placeholder="VD: Em cần tích lũy portfolio dự án từ năm 2 và trau dồi ngoại ngữ. Em muốn hỏi Mentor về mức lương khởi điểm thực tế và cách tìm nơi thực tập uy tín..."
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none leading-relaxed"
+              />
+            </div>
+
+            {/* NGUỒN & NGÀY TRA CỨU PHẦN 4 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Xu thế nhu cầu nhân lực trong 3-5 năm tới:
-                </label>
-                <select
-                  value={laborMarketTrend}
-                  onChange={(e) => setLaborMarketTrend(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                >
-                  <option value="shortage">Đang thiếu hụt nhân lực tay nghề cao, tuyển dụng rộng mở</option>
-                  <option value="balanced">Cân bằng, cạnh tranh theo năng lực thực chất</option>
-                  <option value="saturated">Đang bão hòa, tỷ lệ cạnh tranh đào thải rất gay gắt</option>
-                  <option value="ai_risk">Nguy cơ cao bị AI và tự động hóa thay thế các tác vụ cơ bản</option>
-                </select>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Nguồn tra cứu:</label>
+                <input
+                  type="text"
+                  value={jobSource}
+                  onChange={(e) => setJobSource(e.target.value)}
+                  placeholder="VD: Báo cáo việc làm sinh viên tốt nghiệp & Tin tuyển dụng TopCV/VietnamWorks"
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">Ngày tra cứu:</label>
+                <input
+                  type="date"
+                  value={jobDate}
+                  onChange={(e) => setJobDate(e.target.value)}
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                />
               </div>
             </div>
           </div>
 
-          {/* KHỐI 3: PHÂN TÍCH RỦI RO THẤT NGHIỆP & PHẢN TƯ TỰ THÂN */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center">
-              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs mr-2">3</span>
-              Bóc Tách Rủi Ro Thất Nghiệp & Nhìn Nhận Thực Tế
-            </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Chọn tối đa 2 nguyên nhân cốt lõi khiến cử nhân ngành này ra trường thất nghiệp hoặc làm trái ngành:
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
-              {[
-                { id: 'theory_only', label: 'Chương trình đào tạo nặng lý thuyết sách vở, thiếu kỹ năng nghề thực hành' },
-                { id: 'oversupply', label: 'Nhiều trường mở ngành ồ ạt dẫn đến cung vượt quá cầu thực tế của doanh nghiệp' },
-                { id: 'lacking_skills', label: 'Sinh viên thiếu ngoại ngữ và kỹ năng ứng dụng công nghệ/AI vào thực tế' },
-                { id: 'low_adaptability', label: 'Kỳ vọng mức lương quá cao, không chấp nhận bắt đầu từ vị trí cơ bản' }
-              ].map((item) => (
-                <label 
-                  key={item.id}
-                  className={`flex items-start p-3 rounded-xl border text-xs cursor-pointer transition ${
-                    unemploymentReasons.includes(item.id)
-                      ? 'bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold'
-                      : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={unemploymentReasons.includes(item.id)}
-                    onChange={() => handleReasonToggle(item.id)}
-                    className="mt-0.5 mr-2.5 rounded text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>{item.label}</span>
-                </label>
-              ))}
+          {/* ========================================================================= */}
+          {/* CUỐI BƯỚC: TỔNG KẾT & CÂU HỎI MANG SANG BUỔI THAM VẤN (MENTOR) */}
+          {/* ========================================================================= */}
+          <div className="bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/70 rounded-2xl p-6 shadow-sm border-2 border-indigo-200 space-y-4">
+            <div className="border-b border-indigo-100 pb-3">
+              <span className="px-3 py-1 bg-indigo-600 text-white text-[11px] font-black rounded-full uppercase tracking-wider">
+                Tổng Kết Bước 3 & Chuẩn Bị Cho Bước 4
+              </span>
+              <h2 className="text-base font-black text-slate-900 mt-2">
+                Đúc Kết Nhận Thức & Chuẩn Bị Phiên Đối Thoại Cùng Mentor
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Ghi lại điều em đã hiểu thêm và câu hỏi đối chất thực tế để mang sang phiên tham vấn cùng Mentor ở Bước 4.
+              </p>
             </div>
 
-            {/* Ô PHẢN TƯ TỰ THÂN BẮT BUỘC */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Sau khi tự mình tìm kiếm và nhìn thấy các số liệu trên, con số nào khiến em bất ngờ nhất và mục tiêu của em có còn hoàn toàn "màu hồng" hay không? (Tự phản tư ngắn gọn):
-              </label>
-              <textarea
-                rows="3"
-                placeholder="VD: Em bất ngờ vì điểm chuẩn ngành này lấy đến 26 điểm mà điểm Toán Văn Anh của em mới được 20 điểm. Em cũng nhận ra ngành này cạnh tranh việc làm rất lớn..."
-                value={reflectionText}
-                onChange={(e) => setReflectionText(e.target.value)}
-                className="w-full p-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                required
-              />
+            <div className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-indigo-700" />
+                  <span>Điều em đã hiểu thêm sau khi đối chiếu thực tế cả 4 phần trên:</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={whatLearnedText}
+                  onChange={(e) => setWhatLearnedText(e.target.value)}
+                  placeholder="VD: Sau khi tra cứu, em nhận thấy ngành này đòi hỏi ngoại ngữ và tự học cao hơn em nghĩ. Điểm chuẩn cũng cạnh tranh nên em cần phải có phương án nguyện vọng dự phòng vừa sức..."
+                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                  <HelpCircle className="w-4 h-4 text-teal-700" />
+                  <span>Câu hỏi cần mang sang buổi tham vấn (Bước 4 - Mentor):</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={mentorQuestionsText}
+                  onChange={(e) => setMentorQuestionsText(e.target.value)}
+                  placeholder="VD: 1. Thầy/Cô cho em hỏi cơ hội thực tập tại doanh nghiệp từ năm mấy?&#10;2. Nếu tài chính gia đình khó khăn thì trường có chính sách học bổng hay hỗ trợ việc làm thêm không ạ?&#10;3. Ngành này có nguy cơ bị AI cạnh tranh nhiều không ạ?..."
+                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed font-medium"
+                  required
+                />
+              </div>
             </div>
           </div>
 
@@ -1051,74 +1549,94 @@ export default function Step3DataVerification({
           <div className="text-center pt-2">
             <button
               type="submit"
-              className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 text-sm"
+              className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 text-sm flex items-center justify-center gap-2 mx-auto cursor-pointer"
             >
-              HOÀN TẤT ĐỐI CHỨNG & PHÂN TÍCH NHẬN THỨC ➔
+              <span>HOÀN TẤT ĐỐI CHỨNG & PHÂN TÍCH NHẬN THỨC BƯỚC 3</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>
       ) : (
         /* KẾT QUẢ PHÂN LUỒNG NHẬN THỨC THUẬT TOÁN (COGNITIVE TRIAGE SCREEN) */
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 text-center animate-fade-in">
+        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200 animate-fade-in text-slate-800">
           {triageResult.triageDecision === 'Fast-Track' ? (
             /* NHÁNH A: FAST-TRACK */
-            <div>
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-black">
                 ✓
               </div>
-              <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full uppercase">
-                Phân Luồng 2: Xác Nhận Thực Chứng Tinh Gọn (Fast-track Validation)
+              <span className="px-3.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-full uppercase tracking-wide">
+                Phân Luồng 2: Xác Nhận Thực Chứng Tinh Gọn (Fast-track Validation - 10 Phút)
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mt-3 mb-2">
-                Năng Lực & Nhận Thức Của Em Rất Thực Tế!
+              <h2 className="text-2xl font-black text-slate-900 mt-2">
+                Hồ Sơ Của Em Đạt Độ Tương Thích & Nhận Thức Thực Tế Tốt!
               </h2>
-              <p className="text-sm text-slate-600 max-w-xl mx-auto mb-6 leading-relaxed">
-                Dữ liệu đối chứng cho thấy điểm tổ hợp ước tính của em (<span className="font-bold text-slate-900">{triageResult.totalStudentScore}đ</span>) 
-                hoàn toàn tương thích với ngưỡng điểm chuẩn an toàn (<span className="font-bold text-slate-900">{triageResult.avgCutoff}đ</span>), 
-                đồng thời em đã đạt trạng thái cân bằng nhận thức (CRS tiệm cận 0). 
-                Hệ thống tự động kích hoạt <strong>Phân luồng 2 (Xác nhận thực chứng tinh gọn)</strong> tại Bước 4: 
-                rà soát độc lập Hồ sơ kinh nghiệm thực tế (Case Dossier) và hoàn thành bảng kiểm phản tư góc khuất nghề nghiệp dưới sự giám sát gián tiếp của Mentor.
+              <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                Dữ liệu đối chứng cho thấy điểm ước tính của em (<strong className="text-slate-900">{triageResult.totalStudentScore}/{triageResult.maxScale}đ</strong>) 
+                tương thích tốt với điểm chuẩn an toàn (<strong className="text-slate-900">{triageResult.avgCutoff}/{triageResult.maxScale}đ</strong>), 
+                phương án tài chính ổn định và mức độ tự chủ nhận thức cao. Hệ thống chuyển tiếp em sang <strong>Phiên xác nhận tinh gọn 10 phút cùng Mentor</strong> tại Bước 4.
               </p>
-              {/* THẺ XÁC THỰC PHÂN LUỒNG 2: FAST-TRACK CHUẨN CBAS */}
-              <div className="p-5 rounded-2xl bg-teal-50 border-2 border-teal-300 text-xs space-y-3 max-w-xl mx-auto text-left mb-6 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm">✓</span>
-                  <span className="font-extrabold text-teal-900 uppercase tracking-wide text-xs">
-                    KẾT QUẢ PHÂN LUỒNG: XÁC NHẬN TINH GỌN (FAST-TRACK)
-                  </span>
+
+              {/* BẢNG TỔNG HỢP 4 PHẦN CHUYỂN TIẾP SANG BƯỚC 4 */}
+              <div className="max-w-2xl mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left text-xs space-y-3 mt-4">
+                <span className="font-black text-slate-900 uppercase text-xs tracking-wider block border-b border-slate-200 pb-2">
+                  📋 Hồ Sơ 4 Phần Đã Thẩm Định Chuyển Giao Sang Mentor:
+                </span>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-indigo-700 block">1. Điều kiện xét tuyển:</span>
+                    <div>• Ngành: <strong>{triageResult.targetMajor}</strong></div>
+                    <div>• Trường: <strong>{triageResult.targetSchool}</strong></div>
+                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale}đ)</div>
+                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff}/{triageResult.maxScale}đ</strong> (Δ: {triageResult.scoreGap >= 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ)</div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-teal-700 block">2. Yêu cầu học & làm nghề:</span>
+                    <div>• Yêu cầu: {triageResult.academicRequirement1 || 'Ngoại ngữ & Kỹ năng số'}</div>
+                    <div>• Khó khăn: {triageResult.academicDifficulty || 'Áp lực học tập'}</div>
+                    <div className="text-slate-500 italic mt-0.5">• Trải nghiệm: {triageResult.skillsReflection ? `"${triageResult.skillsReflection.slice(0, 70)}..."` : 'Đã đối chiếu'}</div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-emerald-700 block">3. Chi phí học tập:</span>
+                    <div>• Học phí: <strong>{triageResult.tuitionFee} triệu/năm</strong> ({triageResult.trainingDuration} năm)</div>
+                    <div>• Sinh hoạt: <strong>{triageResult.monthlyLivingCost || '--'} triệu/tháng</strong></div>
+                    <div>• Đáp ứng: <span className="font-bold text-emerald-700">{triageResult.financialFeasibilityLabel}</span></div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-sky-700 block">4. Cơ hội việc làm:</span>
+                    <div>• Vị trí mục tiêu: <strong>{triageResult.targetJobRole || 'Cử nhân/Kỹ sư'}</strong></div>
+                    <div>• Tỷ lệ việc làm: <strong>{triageResult.employmentRate > 0 ? `${triageResult.employmentRate}%` : 'Đang khảo sát'}</strong></div>
+                    <div>• Yêu cầu tuyển dụng: {triageResult.jobRequirement1 || 'Chứng chỉ ngoại ngữ & đồ án thực tế'}</div>
+                  </div>
                 </div>
 
-                <p className="text-slate-700 leading-relaxed font-medium">
-                  Dữ liệu đối chứng ghi nhận: Năng lực học bạ và hồ sơ thiên hướng của em đang <strong>tương thích tốt với ngưỡng tham chiếu</strong> của ngành mục tiêu. Hệ thống chuyển tiếp em sang <strong>Bước 4 để Đăng ký lịch hẹn xác nhận cùng Mentor</strong> và rà soát hồ sơ đối chất thực tế trước khi hoàn thiện cam kết hành động.
-                </p>
-
-                {/* DỮ LIỆU TÓM TẮT PHỤC VỤ THAM VẤN BƯỚC 4 (FAST-TRACK) */}
-                <div className="bg-white/90 p-4 rounded-xl border border-teal-200 text-left text-xs text-slate-700 space-y-1.5 shadow-xs">
-                  <div className="font-bold text-teal-900 mb-1">Dữ liệu tóm tắt phục vụ tham vấn Bước 4:</div>
-                  <div>• Tổ hợp môn: <span className="font-bold text-slate-900">{triageResult.targetCombination}</span> (Điểm HS: {triageResult.totalStudentScore}/{triageResult.maxScale || 30}đ{triageResult.weightFormulaDesc ? ` [${triageResult.weightFormulaDesc}]` : ''})</div>
-                  <div>• Điểm chuẩn TB 2 năm (2025 - 2026): <span className="font-bold text-slate-900">{triageResult.avgCutoff}/{triageResult.maxScale || 30}đ</span> (Chênh lệch: {triageResult.scoreGap > 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ)</div>
-                  <div>• Học phí: <span className="font-bold text-slate-900">{triageResult.tuitionFee} triệu/năm</span></div>
-                  {triageResult.employmentRate > 0 && (
-                    <div>• Tỷ lệ việc làm sau 1 năm: <span className="font-bold text-slate-900">{triageResult.employmentRate}%</span></div>
-                  )}
-                </div>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleCompleteAction('STEP_4')}
-                    className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl transition shadow-md hover:shadow-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>TIẾP TỤC BƯỚC 4: ĐẶT LỊCH HẸN VỚI MENTOR ➔</span>
-                  </button>
-                </div>
+                {triageResult.mentorQuestionsText && (
+                  <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 mt-2 text-indigo-900">
+                    <span className="font-extrabold block mb-0.5">💬 Câu hỏi của em gửi Mentor Bước 4:</span>
+                    <p className="italic leading-relaxed">{triageResult.mentorQuestionsText}</p>
+                  </div>
+                )}
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
+              <div className="pt-2 max-w-md mx-auto">
+                <button
+                  type="button"
+                  onClick={() => handleCompleteAction('STEP_4')}
+                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl transition shadow-md hover:shadow-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>TIẾP TỤC BƯỚC 4: ĐẶT LỊCH HẸN VỚI MENTOR (10P) ➔</span>
+                </button>
+              </div>
+
+              <div className="pt-2 flex items-center justify-center gap-4 text-xs">
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer underline"
+                  className="text-slate-600 hover:text-slate-900 font-semibold cursor-pointer underline"
                 >
                   ✎ Điều chỉnh số liệu đối chứng
                 </button>
@@ -1126,7 +1644,7 @@ export default function Step3DataVerification({
                 <button
                   type="button"
                   onClick={handleResetStep3}
-                  className="text-xs text-rose-600 hover:text-rose-800 font-bold cursor-pointer flex items-center gap-1"
+                  className="text-rose-600 hover:text-rose-800 font-bold cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Làm lại Bước 3 (Nhập lại từ đầu)</span>
@@ -1135,45 +1653,82 @@ export default function Step3DataVerification({
             </div>
           ) : (
             /* NHÁNH B: IN-DEPTH MENTORSHIP */
-            <div>
-              <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-black">
                 ⚠️
               </div>
-              <span className="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full uppercase">
-                Phân Luồng 1: Tham Vấn Trực Tiếp Chuyên Sâu (In-depth 1-on-1)
+              <span className="px-3.5 py-1 bg-amber-100 text-amber-800 text-xs font-black rounded-full uppercase tracking-wide">
+                Phân Luồng 1: Tham Vấn Trực Tiếp Chuyên Sâu (In-depth 1-on-1 - 20 Phút)
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mt-3 mb-2">
-                Phát Hiện Khoảng Cách Nhận Thức Cần Tháo Gỡ!
+              <h2 className="text-2xl font-black text-slate-900 mt-2">
+                Phát Hiện Khoảng Cách Nhận Thức Hoặc Rào Cản Cần Tháo Gỡ!
               </h2>
-              <p className="text-sm text-slate-600 max-w-xl mx-auto mb-6 leading-relaxed">
-                Số liệu đối chứng cho thấy điểm số hiện tại đang có khoảng cách (<span className="font-bold text-rose-600">{triageResult.scoreGap > 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap} điểm</span>) 
-                so với điểm chuẩn thực tế, hoặc có sự băn khoăn lớn về nguy cơ việc làm/áp lực chọn ngành (độ lệch nhận thức CRS lớn). 
-                Hệ thống kích hoạt <strong>Phân luồng 1</strong>: bắt buộc tham gia phiên đối chất 1-1 trực tiếp cùng Mentor (20 - 30 phút) 
-                để bóc tách các rào cản tâm lý, áp lực định kiến và tái cấu trúc mục tiêu an toàn.
+              <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                Số liệu đối chứng ghi nhận có khoảng cách về điểm số ({triageResult.scoreGap !== null ? `${triageResult.scoreGap > 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ` : 'chưa xác định'}), 
+                hoặc rào cản về học phí/tài chính ({triageResult.financialFeasibilityLabel}), hoặc có thông tin trọng yếu cần xác minh. 
+                Hệ thống tự động kích hoạt <strong>Phiên tham vấn 1-1 chuyên sâu 20 phút cùng Mentor</strong> tại Bước 4 để cùng em bóc tách khó khăn và xây dựng phương án dự phòng.
               </p>
-              
-              <div className="bg-slate-50 p-4 rounded-xl max-w-md mx-auto mb-6 text-left text-xs text-slate-600 space-y-1.5 border border-slate-200">
-                <div className="font-bold text-slate-700 mb-1">Dữ liệu tóm tắt phục vụ tham vấn Bước 4:</div>
-                <div>• Tổ hợp môn: <span className="font-bold">{triageResult.targetCombination}</span> (Điểm HS: {triageResult.totalStudentScore}/{triageResult.maxScale || 30}đ{triageResult.weightFormulaDesc ? ` [${triageResult.weightFormulaDesc}]` : ''})</div>
-                <div>• Điểm chuẩn TB 2 năm (2025 - 2026): <span className="font-bold">{triageResult.avgCutoff}/{triageResult.maxScale || 30}đ</span> (Chênh lệch: {triageResult.scoreGap > 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ)</div>
-                <div>• Học phí: <span className="font-bold">{triageResult.tuitionFee} triệu/năm</span></div>
-                {triageResult.employmentRate > 0 && (
-                  <div>• Tỷ lệ việc làm sau 1 năm: <span className="font-bold">{triageResult.employmentRate}%</span></div>
+
+              {/* BẢNG TỔNG HỢP 4 PHẦN CHUYỂN TIẾP SANG BƯỚC 4 */}
+              <div className="max-w-2xl mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left text-xs space-y-3 mt-4">
+                <span className="font-black text-slate-900 uppercase text-xs tracking-wider block border-b border-slate-200 pb-2">
+                  📋 Hồ Sơ 4 Phần Đã Thẩm Định Chuyển Giao Sang Mentor:
+                </span>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-indigo-700 block">1. Điều kiện xét tuyển:</span>
+                    <div>• Ngành: <strong>{triageResult.targetMajor}</strong></div>
+                    <div>• Trường: <strong>{triageResult.targetSchool}</strong></div>
+                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale}đ)</div>
+                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff > 0 ? `${triageResult.avgCutoff}/${triageResult.maxScale}đ` : 'Chưa có'}</strong> {triageResult.scoreGap !== null && `(Lệch: ${triageResult.scoreGap}đ)`}</div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-teal-700 block">2. Yêu cầu học & làm nghề:</span>
+                    <div>• Yêu cầu: {triageResult.academicRequirement1 || 'Ngoại ngữ & Kỹ năng số'}</div>
+                    <div>• Khó khăn: {triageResult.academicDifficulty || 'Áp lực học tập'}</div>
+                    <div className="text-slate-500 italic mt-0.5">• Trải nghiệm: {triageResult.skillsReflection ? `"${triageResult.skillsReflection.slice(0, 70)}..."` : 'Đã đối chiếu'}</div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-emerald-700 block">3. Chi phí học tập:</span>
+                    <div>• Học phí: <strong>{triageResult.tuitionFee ? `${triageResult.tuitionFee} triệu/năm` : 'Chưa rõ'}</strong></div>
+                    <div>• Sinh hoạt: <strong>{triageResult.monthlyLivingCost ? `${triageResult.monthlyLivingCost} triệu/tháng` : '--'}</strong></div>
+                    <div>• Tình trạng: <span className="font-bold text-amber-700">{triageResult.financialFeasibilityLabel}</span></div>
+                  </div>
+
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                    <span className="font-extrabold text-sky-700 block">4. Cơ hội việc làm:</span>
+                    <div>• Vị trí mục tiêu: <strong>{triageResult.targetJobRole || 'Cử nhân/Kỹ sư'}</strong></div>
+                    <div>• Tỷ lệ việc làm: <strong>{triageResult.employmentRate > 0 ? `${triageResult.employmentRate}%` : 'Chưa có số liệu'}</strong></div>
+                    <div>• Yêu cầu: {triageResult.jobRequirement1 || 'Chứng chỉ ngoại ngữ & kỹ năng'}</div>
+                  </div>
+                </div>
+
+                {triageResult.mentorQuestionsText && (
+                  <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 mt-2 text-amber-950">
+                    <span className="font-extrabold block mb-0.5">💬 Câu hỏi của em gửi Mentor Bước 4:</span>
+                    <p className="italic leading-relaxed">{triageResult.mentorQuestionsText}</p>
+                  </div>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleCompleteAction('STEP_4')}
-                className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition text-sm cursor-pointer"
-              >
-                TIẾP TỤC BƯỚC 4: ĐẶT LỊCH THAM VẤN 1-1 CHUYÊN SÂU ➔
-              </button>
-              <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
+              <div className="pt-2 max-w-md mx-auto">
+                <button
+                  type="button"
+                  onClick={() => handleCompleteAction('STEP_4')}
+                  className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl transition shadow-md hover:shadow-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>TIẾP TỤC BƯỚC 4: ĐẶT LỊCH THAM VẤN 1-1 (20P) ➔</span>
+                </button>
+              </div>
+
+              <div className="pt-2 flex items-center justify-center gap-4 text-xs">
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer underline"
+                  className="text-slate-600 hover:text-slate-900 font-semibold cursor-pointer underline"
                 >
                   ✎ Điều chỉnh số liệu đối chứng
                 </button>
@@ -1181,7 +1736,7 @@ export default function Step3DataVerification({
                 <button
                   type="button"
                   onClick={handleResetStep3}
-                  className="text-xs text-rose-600 hover:text-rose-800 font-bold cursor-pointer flex items-center gap-1"
+                  className="text-rose-600 hover:text-rose-800 font-bold cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Làm lại Bước 3 (Nhập lại từ đầu)</span>
