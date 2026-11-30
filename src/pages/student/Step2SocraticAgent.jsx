@@ -1692,8 +1692,8 @@ export default function Step2SocraticAgent() {
       <StepProgressHeader
         currentStep={2}
         onResetStep={handleResetSession}
-        title="Bước 2: Đối thoại phản tư với AI Socrates"
-        subtitle="Trao đổi tự nhiên để làm rõ lý do chọn ngành, hiểu biết về nghề, cơ hội việc làm và những điều cần kiểm chứng ở Bước 3."
+        title="Bước 2: AI Socrates phản tư"
+        subtitle="Xem lại lý do lựa chọn và xác định điều cần kiểm chứng qua cuộc đối thoại phản tư cùng AI Socrates."
       />
 
       {isMissingStep1 ? (

@@ -480,7 +480,7 @@ export function generateStep5Content(student = {}) {
       </div>
 
       <div>
-        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Độ tự tin thực chất (T0 &rarr; T2):</span>
+        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Độ tự tin (Trước &rarr; Sau can thiệp):</span>
         <h4 class="text-sm font-black text-slate-900 mt-0.5">${student.conf_T0 || 8}/10 &rarr; <span class="text-teal-700">${student.conf_T2 || 8}/10</span> <span class="text-xs font-normal text-slate-500">(Mã RIASEC: ${student.riasec || 'IRE'})</span></h4>
         <p class="text-[10.5px] text-slate-500 mt-1">Giữ vững niềm tin dựa trên năng lực thực chất</p>
       </div>

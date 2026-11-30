@@ -11,13 +11,13 @@ export const ROUNDS_CONFIG = {
   1: {
     round: 1,
     step: 1,
-    title: 'Vòng 1: Trắc Nghiệm RIASEC & Mỏ Neo Nghề Nghiệp',
-    shortTitle: 'Vòng 1: Trắc nghiệm & Mỏ neo',
+    title: 'Vòng 1: Nguyện vọng ban đầu',
+    shortTitle: 'Vòng 1: Nguyện vọng ban đầu',
     stepPath: '/student/holland',
-    stepName: 'Bước 1 (Holland RIASEC & Mỏ neo T0)',
-    description: 'Xác lập thiên hướng nghề nghiệp và điểm neo ban đầu (T0)',
-    artifactGuideTitle: 'Sản phẩm Vòng 1: Lựa chọn nghề ban đầu & Độ tự tin mỏ neo',
-    artifactGuideDesc: 'Ghi lại nghề nghiệp em đang hướng tới, lý do em quan tâm và mức độ tự tin hiện tại (1–10). Mức tự tin này phục vụ nhật ký phản tư, không ghi đè kết quả khảo sát T0/T2.',
+    stepName: 'Bước 1: Nguyện vọng ban đầu',
+    description: 'Xác lập thiên hướng nghề nghiệp và nguyện vọng ban đầu',
+    artifactGuideTitle: 'Sản phẩm Vòng 1: Lựa chọn nghề ban đầu & Độ tự tin ban đầu',
+    artifactGuideDesc: 'Ghi lại nghề nghiệp em đang hướng tới, lý do em quan tâm và mức độ tự tin ban đầu (1–10). Mức tự tin này phục vụ nhật ký phản tư, không thay thế cho khảo sát nghiên cứu độc lập.',
     defaultArtifact: {
       initialCareer: '',
       reason: '',
@@ -27,11 +27,11 @@ export const ROUNDS_CONFIG = {
   2: {
     round: 2,
     step: 2,
-    title: 'Vòng 2: Đối Thoại Phản Tư Với AI Socrates',
-    shortTitle: 'Vòng 2: AI Socrates',
+    title: 'Vòng 2: AI Socrates phản tư',
+    shortTitle: 'Vòng 2: AI Socrates phản tư',
     stepPath: '/student/debias-agent',
-    stepName: 'Bước 2 (Đối thoại phản tư 4 chặng với AI Socrates)',
-    description: 'Làm rõ lý do chọn ngành, hiểu biết thực tế, cơ hội việc làm và sự chuẩn bị qua 4 chặng',
+    stepName: 'Bước 2: AI Socrates phản tư',
+    description: 'Xem lại lý do lựa chọn và xác định điều cần kiểm chứng qua các chặng đối thoại',
     artifactGuideTitle: 'Sản phẩm Vòng 2: Nhận định cần kiểm chứng & Ghi chép phản tư cá nhân',
     artifactGuideDesc: 'Nêu một nhận định về nghề mà em thấy cần phải kiểm chứng lại và ghi chép cá nhân của em sau cuộc đối thoại (AI không viết thay phần nhật ký cá nhân của học sinh).',
     defaultArtifact: {
@@ -42,13 +42,13 @@ export const ROUNDS_CONFIG = {
   3: {
     round: 3,
     step: 3,
-    title: 'Vòng 3: Đối Chứng Dữ Liệu Tuyển Sinh & Thị Trường',
-    shortTitle: 'Vòng 3: Đối chứng dữ liệu',
+    title: 'Vòng 3: Đối chiếu lựa chọn với dữ liệu thực tế',
+    shortTitle: 'Vòng 3: Đối chiếu dữ liệu thực tế',
     stepPath: '/student/fact-check',
-    stepName: 'Bước 3 (Đối chứng dữ liệu tuyển sinh & Điểm chuẩn)',
-    description: 'Đối chiếu học bạ với điểm chuẩn, học phí và tỷ lệ việc làm thực tế',
+    stepName: 'Bước 3: Đối chiếu lựa chọn với dữ liệu thực tế',
+    description: 'Đối chiếu điều kiện xét tuyển, yêu cầu học tập & việc làm, chi phí và cơ hội việc làm',
     artifactGuideTitle: 'Sản phẩm Vòng 3: Bảng đối chiếu nguồn tin, năng lực và chi phí',
-    artifactGuideDesc: 'Ghi lại ít nhất 1 nguồn tài liệu chính thống (Đề án 3 công khai, trang tuyển sinh chính thức, cổng thông tin việc làm) gồm tên nguồn, đường dẫn và ngày truy cập.',
+    artifactGuideDesc: 'Ghi lại ít nhất 1 nguồn tài liệu chính thống (Đề án 3 công khai, trang tuyển sinh chính thức, cổng thông tin việc làm) gồm tên nguồn, đường dẫn và ngày tra cứu.',
     defaultArtifact: {
       sources: [
         { name: '', url: '', accessDate: '', notes: '' }
@@ -58,13 +58,13 @@ export const ROUNDS_CONFIG = {
   4: {
     round: 4,
     step: 4,
-    title: 'Vòng 4: Tham Vấn Và Kiểm Chứng Với Mentor',
-    shortTitle: 'Vòng 4: Tham vấn mentor',
+    title: 'Vòng 4: Tham vấn 1-1',
+    shortTitle: 'Vòng 4: Tham vấn 1-1',
     stepPath: '/student/booking',
-    stepName: 'Bước 4 (Tham vấn và kiểm chứng với mentor)',
-    description: 'Tham vấn và kiểm chứng thực tế với cố vấn dựa trên các nội dung cần hỗ trợ',
+    stepName: 'Bước 4: Tham vấn 1-1',
+    description: 'Tham vấn 1-1 với mentor theo tiêu chí gợi ý mức hỗ trợ (10 phút hoặc 20 phút)',
     artifactGuideTitle: 'Sản phẩm Vòng 4: Ghi chép trao đổi với mentor hoặc sản phẩm thử nhiệm vụ nghề',
-    artifactGuideDesc: 'Tóm tắt bài học hoặc lời dặn then chốt từ buổi tham vấn và kiểm chứng với Mentor, hoặc kết quả em tự trải nghiệm một nhiệm vụ thực tế của nghề (không bắt buộc ghi âm/video hay nhận diện người được hỏi).',
+    artifactGuideDesc: 'Tóm tắt bài học hoặc lời dặn then chốt từ buổi tham vấn 1-1 với Mentor, hoặc kết quả em tự trải nghiệm một nhiệm vụ thực tế của nghề (không bắt buộc ghi âm/video hay nhận diện người được hỏi).',
     defaultArtifact: {
       mentorNotes: '',
       taskTrialSummary: ''
@@ -73,11 +73,11 @@ export const ROUNDS_CONFIG = {
   5: {
     round: 5,
     step: 5,
-    title: 'Vòng 5: Kế Hoạch Lựa Chọn & Tam Giác Nguyện Vọng',
-    shortTitle: 'Vòng 5: Kế hoạch hành động',
+    title: 'Vòng 5: Tam giác nguyện vọng',
+    shortTitle: 'Vòng 5: Tam giác nguyện vọng',
     stepPath: '/student/reflection',
-    stepName: 'Bước 5 (Kế hoạch hành động T2 & Tam giác nguyện vọng)',
-    description: 'Đo lường mức tự tin thực tế T2 và thiết lập Tam giác hành động tự chủ',
+    stepName: 'Bước 5: Tam giác nguyện vọng',
+    description: 'Xây dựng Tam giác nguyện vọng 3 nấc và kế hoạch hành động tự chủ',
     artifactGuideTitle: 'Sản phẩm Vòng 5: Kế hoạch lựa chọn, phương án dự phòng và hành động tiếp theo',
     artifactGuideDesc: 'Trình bày ngành/trường mục tiêu đã cân nhắc, phương án dự phòng vừa sức, các hành động cụ thể mỗi ngày và lý do em giữ nguyên hay điều chỉnh lựa chọn.',
     defaultArtifact: {

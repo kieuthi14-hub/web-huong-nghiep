@@ -44,47 +44,47 @@ export const STEPS = [
   {
     step: 1,
     to: '/student/holland',
-    label: 'Bước 1: Trắc Nghiệm & Mỏ Neo',
-    shortLabel: '1. Holland & T0',
+    label: 'Bước 1: Nguyện vọng ban đầu',
+    shortLabel: '1. Nguyện vọng ban đầu',
     icon: ClipboardList,
     color: 'emerald',
-    badge: 'Xuất phát điểm T0'
+    badge: 'Định hình ban đầu'
   },
   {
     step: 2,
     to: '/student/debias-agent',
-    label: 'Bước 2: AI Tham Vấn Phản Tư',
-    shortLabel: '2. AI Socrates',
+    label: 'Bước 2: AI Socrates phản tư',
+    shortLabel: '2. AI Socrates phản tư',
     icon: Sparkles,
     color: 'amber',
-    badge: 'Chất vấn bẫy tư duy'
+    badge: 'Xem lại lý do lựa chọn'
   },
   {
     step: 3,
     to: '/student/fact-check',
-    label: 'Bước 3: Đối Chứng Dữ Liệu',
-    shortLabel: '3. Đối chứng dữ liệu',
+    label: 'Bước 3: Đối chiếu lựa chọn với dữ liệu thực tế',
+    shortLabel: '3. Đối chiếu dữ liệu thực tế',
     icon: GraduationCap,
     color: 'blue',
-    badge: 'Điểm chuẩn & Học phí'
+    badge: '4 Trụ cột dữ liệu'
   },
   {
     step: 4,
     to: '/student/booking',
-    label: 'Bước 4: Tham Vấn Đối Chất (Phân Luồng Thích Ứng)',
-    shortLabel: '4. Tham vấn thích ứng',
+    label: 'Bước 4: Tham vấn 1-1',
+    shortLabel: '4. Tham vấn 1-1',
     icon: CalendarDays,
     color: 'violet',
-    badge: 'Adaptive Triage'
+    badge: 'Gợi ý mức hỗ trợ'
   },
   {
     step: 5,
     to: '/student/reflection',
-    label: 'Bước 5: Kế Hoạch Hành Động',
-    shortLabel: '5. Hành động (T2)',
+    label: 'Bước 5: Tam giác nguyện vọng',
+    shortLabel: '5. Tam giác nguyện vọng',
     icon: Brain,
     color: 'rose',
-    badge: 'Tam giác Action Triad'
+    badge: 'Kế hoạch hành động'
   }
 ]
 
@@ -99,7 +99,7 @@ const getStepResetDescription = (step) => {
     case 4:
       return 'Xóa nhật ký thu hoạch sau buổi tham vấn (Giai đoạn 4B) để cập nhật hoặc viết lại.'
     case 5:
-      return 'Xóa bản Kế hoạch Hành động Tự chủ (Action Triad) và thang đo T2 để thiết lập lại.'
+      return 'Xóa bản Tam giác nguyện vọng và kế hoạch hành động để thiết lập lại.'
     default:
       return 'Làm mới dữ liệu của bước hiện tại để thực hiện lại.'
   }

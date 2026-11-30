@@ -260,11 +260,11 @@ export default function JournalManagement() {
               className="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="ALL">Tất cả 5 vòng</option>
-              <option value="1">Vòng 1: Trắc nghiệm RIASEC & Mỏ neo</option>
-              <option value="2">Vòng 2: AI Socrates Phản biện</option>
-              <option value="3">Vòng 3: Đối chứng dữ liệu tuyển sinh</option>
-              <option value="4">Vòng 4: Tham vấn đối chất thực tế</option>
-              <option value="5">Vòng 5: Kế hoạch hành động T2</option>
+              <option value="1">Vòng 1: Nguyện vọng ban đầu</option>
+              <option value="2">Vòng 2: AI Socrates phản tư</option>
+              <option value="3">Vòng 3: Đối chiếu lựa chọn với dữ liệu thực tế</option>
+              <option value="4">Vòng 4: Tham vấn 1-1</option>
+              <option value="5">Vòng 5: Tam giác nguyện vọng</option>
             </select>
           </div>
 

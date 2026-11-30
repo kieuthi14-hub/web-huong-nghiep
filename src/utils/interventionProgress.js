@@ -12,42 +12,42 @@ export const STEPS_META = [
   {
     step: 1,
     to: '/student/holland',
-    label: 'Bước 1: Trắc Nghiệm & Mỏ Neo',
-    shortLabel: '1. Holland & T0',
-    name: 'Bước 1 (Holland RIASEC & Mỏ neo T0)',
-    description: 'Xác lập thiên hướng nghề nghiệp và điểm neo ban đầu (T0)'
+    label: 'Bước 1: Nguyện vọng ban đầu',
+    shortLabel: '1. Nguyện vọng ban đầu',
+    name: 'Bước 1 (Nguyện vọng ban đầu)',
+    description: 'Xác lập thiên hướng nghề nghiệp và nguyện vọng ban đầu'
   },
   {
     step: 2,
     to: '/student/debias-agent',
-    label: 'Bước 2: Đối Thoại Phản Tư AI',
-    shortLabel: '2. AI Socrates',
-    name: 'Bước 2 (Đối thoại phản tư với AI Socrates)',
-    description: 'Làm rõ lý do chọn ngành, hiểu biết thực tế, cơ hội việc làm và sự chuẩn bị qua 4 chặng'
+    label: 'Bước 2: AI Socrates phản tư',
+    shortLabel: '2. AI Socrates phản tư',
+    name: 'Bước 2 (AI Socrates phản tư)',
+    description: 'Xem lại lý do lựa chọn và xác định điều cần kiểm chứng qua các chặng đối thoại'
   },
   {
     step: 3,
     to: '/student/fact-check',
-    label: 'Bước 3: Đối Chứng Dữ Liệu',
-    shortLabel: '3. Đối chứng dữ liệu',
-    name: 'Bước 3 (Đối chứng dữ liệu tuyển sinh)',
-    description: 'Đối chiếu học bạ với điểm chuẩn, học phí và tỷ lệ việc làm thực tế'
+    label: 'Bước 3: Đối chiếu lựa chọn với dữ liệu thực tế',
+    shortLabel: '3. Đối chiếu dữ liệu thực tế',
+    name: 'Bước 3 (Đối chiếu lựa chọn với dữ liệu thực tế)',
+    description: 'Đối chiếu điều kiện xét tuyển, yêu cầu học tập & việc làm, chi phí và cơ hội việc làm'
   },
   {
     step: 4,
     to: '/student/booking',
-    label: 'Bước 4: Tham Vấn & Kiểm Chứng',
-    shortLabel: '4. Tham vấn mentor',
-    name: 'Bước 4 (Tham vấn và kiểm chứng với mentor)',
-    description: 'Tham vấn và kiểm chứng với mentor dựa trên các nội dung cần hỗ trợ'
+    label: 'Bước 4: Tham vấn 1-1',
+    shortLabel: '4. Tham vấn 1-1',
+    name: 'Bước 4 (Tham vấn 1-1)',
+    description: 'Tham vấn 1-1 với mentor theo tiêu chí gợi ý mức hỗ trợ (10 phút hoặc 20 phút)'
   },
   {
     step: 5,
     to: '/student/reflection',
-    label: 'Bước 5: Kế Hoạch Hành Động',
-    shortLabel: '5. Hành động (T2)',
-    name: 'Bước 5 (Kế hoạch hành động T2)',
-    description: 'Đo lường mức tự tin thực tế T2 và thiết lập Tam giác hành động tự chủ'
+    label: 'Bước 5: Tam giác nguyện vọng',
+    shortLabel: '5. Tam giác nguyện vọng',
+    name: 'Bước 5 (Tam giác nguyện vọng)',
+    description: 'Xây dựng Tam giác nguyện vọng 3 nấc và kế hoạch hành động tự chủ'
   }
 ]
 

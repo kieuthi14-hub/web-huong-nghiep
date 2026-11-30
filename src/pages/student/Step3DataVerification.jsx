@@ -1572,8 +1572,8 @@ export default function Step3DataVerification({
                 Hồ Sơ Của Em Đạt Độ Tương Thích & Nhận Thức Thực Tế Tốt!
               </h2>
               <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-                Dữ liệu đối chứng cho thấy điểm ước tính của em (<strong className="text-slate-900">{triageResult.totalStudentScore}/{triageResult.maxScale}đ</strong>) 
-                tương thích tốt với điểm chuẩn an toàn (<strong className="text-slate-900">{triageResult.avgCutoff}/{triageResult.maxScale}đ</strong>), 
+                Dữ liệu đối chứng cho thấy điểm ước tính của em (<strong className="text-slate-900">{triageResult.totalStudentScore}/{triageResult.maxScale || 30}đ</strong>) 
+                tương thích tốt với điểm chuẩn an toàn (<strong className="text-slate-900">{triageResult.avgCutoff}/{triageResult.maxScale || 30}đ</strong>), 
                 phương án tài chính ổn định và mức độ tự chủ nhận thức cao. Hệ thống chuyển tiếp em sang <strong>Phiên xác nhận tinh gọn 10 phút cùng Mentor</strong> tại Bước 4.
               </p>
 
@@ -1588,8 +1588,8 @@ export default function Step3DataVerification({
                     <span className="font-extrabold text-indigo-700 block">1. Điều kiện xét tuyển:</span>
                     <div>• Ngành: <strong>{triageResult.targetMajor}</strong></div>
                     <div>• Trường: <strong>{triageResult.targetSchool}</strong></div>
-                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale}đ)</div>
-                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff}/{triageResult.maxScale}đ</strong> (Δ: {triageResult.scoreGap >= 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ)</div>
+                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale || 30}đ)</div>
+                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff}/{triageResult.maxScale || 30}đ</strong> (Δ: {triageResult.scoreGap >= 0 ? `+${triageResult.scoreGap}` : triageResult.scoreGap}đ)</div>
                   </div>
 
                   <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
@@ -1680,8 +1680,8 @@ export default function Step3DataVerification({
                     <span className="font-extrabold text-indigo-700 block">1. Điều kiện xét tuyển:</span>
                     <div>• Ngành: <strong>{triageResult.targetMajor}</strong></div>
                     <div>• Trường: <strong>{triageResult.targetSchool}</strong></div>
-                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale}đ)</div>
-                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff > 0 ? `${triageResult.avgCutoff}/${triageResult.maxScale}đ` : 'Chưa có'}</strong> {triageResult.scoreGap !== null && `(Lệch: ${triageResult.scoreGap}đ)`}</div>
+                    <div>• Tổ hợp: <strong>{triageResult.targetCombination}</strong> ({triageResult.totalStudentScore}/{triageResult.maxScale || 30}đ)</div>
+                    <div>• Chuẩn TB: <strong>{triageResult.avgCutoff > 0 ? `${triageResult.avgCutoff}/${triageResult.maxScale || 30}đ` : 'Chưa có'}</strong> {triageResult.scoreGap !== null && `(Lệch: ${triageResult.scoreGap}đ)`}</div>
                   </div>
 
                   <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">

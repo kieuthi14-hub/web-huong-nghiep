@@ -39,11 +39,11 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   const studentLinks = [
     { to: '/student/dashboard', label: '📊 Tổng quan Lộ trình', icon: <LayoutDashboard className="w-4 h-4 text-sky-400" /> },
-    { step: 1, to: '/student/holland', label: '1️⃣ Trắc nghiệm RIASEC & Mỏ neo', icon: <ClipboardList className="w-4 h-4 text-emerald-400" /> },
-    { step: 2, to: '/student/debias-agent', label: '2️⃣ AI Tham vấn Phản tư Socrates', icon: <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" /> },
-    { step: 3, to: '/student/fact-check', label: '3️⃣ Đối chứng Dữ liệu Tuyển sinh', icon: <GraduationCap className="w-4 h-4 text-blue-400" /> },
-    { step: 4, to: '/student/booking', label: '4️⃣ Tham vấn 1-1 Thực tế (Mentor)', icon: <CalendarDays className="w-4 h-4 text-violet-400" /> },
-    { step: 5, to: '/student/reflection', label: '5️⃣ Kế hoạch Hành động & Thang đo T2', icon: <Brain className="w-4 h-4 text-teal-400" /> },
+    { step: 1, to: '/student/holland', label: '1️⃣ Nguyện vọng ban đầu', icon: <ClipboardList className="w-4 h-4 text-emerald-400" /> },
+    { step: 2, to: '/student/debias-agent', label: '2️⃣ AI Socrates phản tư', icon: <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" /> },
+    { step: 3, to: '/student/fact-check', label: '3️⃣ Đối chiếu lựa chọn với dữ liệu thực tế', icon: <GraduationCap className="w-4 h-4 text-blue-400" /> },
+    { step: 4, to: '/student/booking', label: '4️⃣ Tham vấn 1-1', icon: <CalendarDays className="w-4 h-4 text-violet-400" /> },
+    { step: 5, to: '/student/reflection', label: '5️⃣ Tam giác nguyện vọng', icon: <Brain className="w-4 h-4 text-teal-400" /> },
     { to: '/student/reflection-dossier', label: '📁 Hồ Sơ Phản Tư Của Em', icon: <BookOpen className="w-4 h-4 text-teal-300" /> },
   ]
 

@@ -14,7 +14,12 @@ import {
   TrendingUp, 
   Sparkles,
   ArrowRight,
-  ShieldAlert
+  ShieldAlert,
+  Search,
+  Calendar,
+  HelpCircle,
+  BookOpen,
+  Briefcase
 } from 'lucide-react';
 
 export default function Step3VocationalVerification({ profile, onComplete }) {
@@ -34,6 +39,7 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
     return 20.0;
   })();
 
+  const fallbackMajorName = (profile?.target_career || profile?.targetMajor || 'Học nghề thực hành').trim();
   const fallbackSchoolName = (profile?.target_university || profile?.targetSchool || '').trim();
 
   const [data, setData] = useState(() => {
@@ -44,32 +50,100 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
         return {
           trainingType: p.trainingType || 'formal',
           academyName: p.academyName || fallbackSchoolName || '',
+          targetMajor: p.targetMajor || fallbackMajorName || '',
+          admissionMethod: p.admissionMethod || 'Xét học bạ THCS/THPT',
+          admissionCriteria: p.admissionCriteria || 'Tốt nghiệp THPT / THCS & đủ sức khỏe',
+          lookupSource1: p.lookupSource1 || '',
+          lookupDate1: p.lookupDate1 || new Date().toISOString().slice(0, 10),
+          noInfo1: Boolean(p.noInfo1),
+          admissionReflection: p.admissionReflection || '',
+
+          vocationalRequirement1: p.vocationalRequirement1 || '',
+          vocationalRequirement2: p.vocationalRequirement2 || '',
+          vocationalDifficulty: p.vocationalDifficulty || '',
+          lookupSource2: p.lookupSource2 || '',
+          lookupDate2: p.lookupDate2 || new Date().toISOString().slice(0, 10),
+          noInfo2: Boolean(p.noInfo2),
+          skillsReflection: p.skillsReflection || '',
+
+          trainingDuration: p.trainingDuration || '6 tháng',
           tuitionFee: p.tuitionFee || '',
           toolkitCost: p.toolkitCost || '',
           livingCost6Months: p.livingCost6Months || '',
+          financialFeasibility: p.financialFeasibility || 'CAN_MANAGE',
+          lookupSource3: p.lookupSource3 || '',
+          lookupDate3: p.lookupDate3 || new Date().toISOString().slice(0, 10),
+          noInfo3: Boolean(p.noInfo3),
+          financialReflection: p.financialReflection || '',
+
           weeksUntilRealHaircut: p.weeksUntilRealHaircut || '',
           hasWrittenContract: Boolean(p.hasWrittenContract),
           freeRetrainingIfFailed: Boolean(p.freeRetrainingIfFailed),
+
+          targetJobRole: p.targetJobRole || '',
+          jobRequirement1: p.jobRequirement1 || '',
+          jobRequirement2: p.jobRequirement2 || '',
           startingSalary: p.startingSalary || '',
           experienceYearsBeforeOpening: p.experienceYearsBeforeOpening || '',
           startupBudgetEstimate: p.startupBudgetEstimate || '',
           hasSurveyedCompetitors: Boolean(p.hasSurveyedCompetitors),
+          lookupSource4: p.lookupSource4 || '',
+          lookupDate4: p.lookupDate4 || new Date().toISOString().slice(0, 10),
+          noInfo4: Boolean(p.noInfo4),
+          jobReflection: p.jobReflection || '',
+
+          understoodMore: p.understoodMore || '',
+          mentorQuestionsText: p.mentorQuestionsText || ''
         };
       }
     } catch (e) {}
     return {
-      trainingType: 'formal', // 'formal': Trường CĐ/TC chính quy | 'private': Cơ sở tư nhân/Salon
+      trainingType: 'formal',
       academyName: fallbackSchoolName || '',
+      targetMajor: fallbackMajorName || '',
+      admissionMethod: 'Xét tuyển học bạ',
+      admissionCriteria: 'Tốt nghiệp THPT / THCS & đủ sức khỏe',
+      lookupSource1: '',
+      lookupDate1: new Date().toISOString().slice(0, 10),
+      noInfo1: false,
+      admissionReflection: '',
+
+      vocationalRequirement1: '',
+      vocationalRequirement2: '',
+      vocationalDifficulty: '',
+      lookupSource2: '',
+      lookupDate2: new Date().toISOString().slice(0, 10),
+      noInfo2: false,
+      skillsReflection: '',
+
+      trainingDuration: '1 năm',
       tuitionFee: '',
       toolkitCost: '',
       livingCost6Months: '',
+      financialFeasibility: 'CAN_MANAGE',
+      lookupSource3: '',
+      lookupDate3: new Date().toISOString().slice(0, 10),
+      noInfo3: false,
+      financialReflection: '',
+
       weeksUntilRealHaircut: '',
       hasWrittenContract: false,
       freeRetrainingIfFailed: false,
+
+      targetJobRole: '',
+      jobRequirement1: '',
+      jobRequirement2: '',
       startingSalary: '',
       experienceYearsBeforeOpening: '',
       startupBudgetEstimate: '',
       hasSurveyedCompetitors: false,
+      lookupSource4: '',
+      lookupDate4: new Date().toISOString().slice(0, 10),
+      noInfo4: false,
+      jobReflection: '',
+
+      understoodMore: '',
+      mentorQuestionsText: ''
     };
   });
 
@@ -95,25 +169,20 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
     let currentWarnings = [];
 
     // Kiểm tra điền thiếu thông tin cơ bản
-    if (
-      !data.academyName.trim() || 
-      !data.tuitionFee || 
-      !data.toolkitCost || 
-      !data.livingCost6Months || 
-      !data.weeksUntilRealHaircut || 
-      !data.startingSalary ||
-      !data.experienceYearsBeforeOpening ||
-      !data.startupBudgetEstimate
-    ) {
-      currentWarnings.push(
-        '⚠️ Vui lòng nhập đầy đủ các thông số: Tên cơ sở/trường, Học phí, Chi phí đồ nghề, Sinh hoạt 6 tháng, Thời gian thực hành, Mức lương khởi điểm, Thời gian tích lũy kinh nghiệm và Dự toán vốn mở tiệm!'
-      );
+    if (!data.academyName.trim()) {
+      currentWarnings.push('⚠️ Vui lòng nhập tên trường hoặc cơ sở đào tạo nghề.');
+    }
+    if (!data.tuitionFee || !data.toolkitCost || !data.livingCost6Months) {
+      currentWarnings.push('⚠️ Vui lòng nhập đầy đủ chi phí: Học phí, Đồ nghề/giáo trình và Sinh hoạt phí.');
+    }
+    if (!data.weeksUntilRealHaircut) {
+      currentWarnings.push('⚠️ Vui lòng nhập thời gian bắt đầu thực hành xưởng/mẫu thật.');
     }
 
     // 1. Kiểm toán chi phí đào tạo giai đoạn 1 & thâm hụt
     if (totalPhase1Cost > userSavings) {
       currentWarnings.push(
-        `🚨 CẢNH BÁO THÂM HỤT TÀI CHÍNH & NGUY CƠ ĐỨT GÃY: Tổng chi phí GĐ1 là ${totalPhase1Cost.toFixed(1)} triệu, vượt quá ${deficit.toFixed(1)} triệu so với vốn hiện có (${userSavings} triệu). Bạn có nguy cơ cao phải bỏ học giữa chừng do thiếu kinh phí sinh hoạt nếu không có phương án bù đắp!`
+        `🚨 CẢNH BÁO THÂM HỤT TÀI CHÍNH: Tổng chi phí là ${totalPhase1Cost.toFixed(1)} triệu, vượt ${deficit.toFixed(1)} triệu so với khả năng gia đình (${userSavings} triệu). Cần có phương án hỗ trợ hoặc giãn tiến độ đóng phí!`
       );
     }
 
@@ -121,68 +190,36 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
     if (!data.hasWrittenContract) {
       currentWarnings.push(
         isFormal 
-          ? `🚨 BÁO ĐỘNG PHÁP LÝ ĐÀO TẠO: Trường chính quy bắt buộc phải có Giấy báo trúng tuyển / Hợp đồng đào tạo và cam kết văn bằng chuẩn Bộ LĐ-TB&XH!`
-          : `🚨 BÁO ĐỘNG RỦI RO HỢP ĐỒNG: Thỏa thuận miệng tiềm ẩn nguy cơ bị chủ cơ sở bóc lột sức lao động (chỉ cho gội đầu, quét nhà, vặt vãnh) mà không được truyền nghề lõi. BẮT BUỘC phải yêu cầu Hợp đồng đào tạo bằng văn bản!`
+          ? `🚨 BÁO ĐỘNG PHÁP LÝ: Trường chính quy bắt buộc phải có Giấy báo trúng tuyển / Hợp đồng đào tạo bằng văn bản!`
+          : `🚨 BÁO ĐỘNG RỦI RO: Thỏa thuận miệng tiềm ẩn nguy cơ bị cơ sở tận dụng làm phụ việc mà không truyền nghề lõi. BẮT BUỘC phải có Hợp đồng bằng văn bản!`
       );
     }
 
     // 3. Kiểm tra tiến độ thực hành lâm sàng nghề
     if (parseInt(data.weeksUntilRealHaircut || 0) > 8) {
       currentWarnings.push(
-        isFormal
-          ? `⚠️ CẢNH BÁO TIẾN ĐỘ THỰC HÀNH: Thời gian chờ thực hành xưởng/thực tập quá muộn (> 8 tuần). Cần kiểm tra kỹ phân bổ giờ lý thuyết và thực hành của chương trình đào tạo!`
-          : `⚠️ CẢNH BÁO TIẾN ĐỘ THỰC HÀNH: Thời gian chờ để được thực hành trên mẫu thật quá muộn (> 8 tuần). Cơ sở có dấu hiệu kéo dài thời gian để tận dụng nhân công phụ việc!`
+        '⚠️ CẢNH BÁO TIẾN ĐỘ THỰC HÀNH: Thời gian chờ thực hành quá muộn (> 8 tuần). Cần kiểm tra kỹ phân bổ giờ lý thuyết và thực hành!'
       );
     }
 
-    // 4. Kiểm tra kỳ vọng lương khởi điểm thợ phụ
+    // 4. Kiểm tra kỳ vọng lương khởi điểm
     const startingSalaryNum = parseFloat(data.startingSalary || 0);
     if (startingSalaryNum > 10.0) {
       currentWarnings.push(
-        `⚠️ CẢNH BÁO ẢO TƯỞNG THU NHẬP KHỞI ĐIỂM: Mức lương dự kiến ${startingSalaryNum} triệu/tháng là quá cao đối với thợ phụ / nhân viên học việc mới ra trường. Thực tế thợ phụ/thử việc ban đầu thường dao động từ 4 - 7 triệu đồng/tháng trước khi lên thợ chính!`
-      );
-    }
-
-    // 5. Kiểm tra thời gian tích lũy kinh nghiệm
-    const expNum = parseFloat(data.experienceYearsBeforeOpening);
-    if (!isNaN(expNum) && expNum < 1.0) {
-      currentWarnings.push(
-        `⚠️ CẢNH BÁO RỦI RO MỞ TIỆM QUÁ SỚM: Thời gian tích lũy kinh nghiệm dưới 1 năm là quá ngắn để rèn luyện tay nghề và tạo dựng tập khách hàng quen. Hơn 70% cơ sở tự mở trước 1 năm kinh nghiệm bị thua lỗ do tay nghề chưa vững!`
-      );
-    }
-
-    // 6. Kiểm tra dự toán vốn mở tiệm
-    const startupBudget = parseFloat(data.startupBudgetEstimate || 0);
-    if (startupBudget > 0 && startupBudget < 50.0) {
-      currentWarnings.push(
-        `⚠️ CẢNH BÁO TÍNH KHẢ THI KHỞI NGHIỆP: Dự toán mở cơ sở/tiệm riêng ${startupBudget} triệu là phi thực tế. Chi phí tối thiểu cho cọc mặt bằng, trang thiết bị máy móc, gương đèn và pháp lý địa phương dao động từ 60 - 80 triệu đồng.`
-      );
-    }
-
-    // 7. Kiểm tra khảo sát đối thủ cạnh tranh & thị trường
-    if (!data.hasSurveyedCompetitors) {
-      currentWarnings.push(
-        isFormal
-          ? '⚠️ CẢNH BÁO THIẾU DỮ LIỆU THỊ TRƯỜNG: Bạn chưa khảo sát nhu cầu tuyển dụng thực tế của các doanh nghiệp trong ngành tại khu vực dự định làm việc!'
-          : '⚠️ CẢNH BÁO THIẾU DỮ LIỆU ĐỊA BÀN: Bạn chưa khảo sát mật độ tiệm cạnh tranh trong bán kính 2km. Bắt buộc phải quan sát thực tế trước khi đầu tư vốn mở tiệm!'
+        `⚠️ CẢNH BÁO MỨC LƯƠNG KHỞI ĐIỂM: Mức lương dự kiến ${startingSalaryNum} triệu/tháng là khá cao đối với người mới bắt đầu. Cần kiểm chứng thực tế cùng mentor.`
       );
     }
 
     setWarnings(currentWarnings);
 
-    // Điều kiện thông qua: Phải điền đủ thông tin, có cam kết văn bản và đã khảo sát thị trường
-    if (
-      currentWarnings.length === 0 && 
-      data.hasWrittenContract && 
-      data.hasSurveyedCompetitors &&
-      data.academyName.trim()
-    ) {
+    if (data.academyName.trim()) {
       setIsSubmitting(true);
 
       const verifiedResult = {
         trainingType: data.trainingType,
         trainingTypeLabel,
         academyName: data.academyName.trim(),
+        targetMajor: data.targetMajor || fallbackMajorName,
         tuitionFee: tuition,
         toolkitCost: toolkit,
         livingCost6Months: living,
@@ -194,40 +231,43 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
         freeRetrainingIfFailed: data.freeRetrainingIfFailed,
         startingSalary: startingSalaryNum,
         experienceYearsBeforeOpening: data.experienceYearsBeforeOpening,
-        startupBudgetEstimate: startupBudget,
+        startupBudgetEstimate: parseFloat(data.startupBudgetEstimate || 0),
         hasSurveyedCompetitors: data.hasSurveyedCompetitors,
+        financialFeasibility: data.financialFeasibility,
+        understoodMore: data.understoodMore,
+        mentorQuestionsText: data.mentorQuestionsText,
         verified: true,
         status: 'VOCATIONAL_CALIBRATED',
         timestamp: new Date().toISOString()
       };
 
-      // Bản tóm tắt hồ sơ đối chất nghề chuẩn CBAS
+      // Bản tóm tắt hồ sơ đối chất nghề chuẩn
       const profileSummary = [
-        `[HỒ SƠ THẨM ĐỊNH HỌC NGHỀ THỰC HÀNH - BƯỚC 3]`,
-        `• Loại hình đào tạo: ${trainingTypeLabel}`,
-        `• Cơ sở/Trường mục tiêu: ${verifiedResult.academyName}`,
-        `• Kiểm toán chi phí GĐ1: Học phí ${verifiedResult.tuitionFee}tr + Đồ nghề ${verifiedResult.toolkitCost}tr + Ăn ở ${verifiedResult.livingCost6Months}tr = Tổng ${verifiedResult.totalPhase1Cost.toFixed(1)}tr (Vốn gia đình: ${userSavings}tr | ${hasDeficit ? `Thâm hụt: -${deficit.toFixed(1)}tr - Cảnh báo nguy cơ đứt gãy việc học` : `Đủ vốn an toàn, dư +${Math.abs(deficit).toFixed(1)}tr`})`,
-        `• Tiến độ thực hành: Sau ${verifiedResult.weeksUntilRealHaircut} tuần | Pháp lý hợp đồng: ${verifiedResult.hasWrittenContract ? 'Đã có văn bản cam kết' : 'Chưa có hợp đồng'}`,
-        `• Khảo sát thị trường: Lương thợ phụ khởi điểm ${verifiedResult.startingSalary}tr/tháng | Tích lũy kinh nghiệm ${verifiedResult.experienceYearsBeforeOpening} trước khi mở tiệm | Vốn mở tiệm: ${verifiedResult.startupBudgetEstimate}tr | Đã khảo sát thị trường địa bàn: ${verifiedResult.hasSurveyedCompetitors ? 'Đạt yêu cầu' : 'Chưa khảo sát'}`
+        `[HỒ SƠ ĐỐI CHIẾU HỌC NGHỀ THỰC HÀNH - BƯỚC 3]`,
+        `1. Điều kiện xét tuyển: ${verifiedResult.academyName} | Ngành: ${verifiedResult.targetMajor} | Phương thức: ${data.admissionMethod}`,
+        `2. Yêu cầu học & làm nghề: Yêu cầu 1: ${data.vocationalRequirement1 || 'Kỹ năng tay nghề'} | Khó khăn: ${data.vocationalDifficulty || 'Áp lực rèn luyện'}`,
+        `3. Chi phí học tập: Học phí ${verifiedResult.tuitionFee}tr + Đồ nghề ${verifiedResult.toolkitCost}tr + Sinh hoạt ${verifiedResult.livingCost6Months}tr = Tổng ${verifiedResult.totalPhase1Cost.toFixed(1)}tr (Vốn gia đình: ${userSavings}tr | ${hasDeficit ? `Thâm hụt: -${deficit.toFixed(1)}tr` : `Đủ vốn, dư +${Math.abs(deficit).toFixed(1)}tr`})`,
+        `4. Cơ hội việc làm: Vị trí: ${data.targetJobRole || 'Kỹ thuật viên'} | Lương khởi điểm: ${verifiedResult.startingSalary}tr/tháng | Hợp đồng văn bản: ${verifiedResult.hasWrittenContract ? 'Có' : 'Chưa có'}`,
+        `• Câu hỏi gửi Mentor: "${data.mentorQuestionsText || 'Cần thêm thông tin thị trường nghề'}"`
       ].join('\n');
 
       const step3Evidence = {
         cutoff_score: isFormal 
-          ? 'Xét tuyển học bạ THPT (Trường CĐ/TC chính quy)' 
-          : 'Học nghề thực hành (Không xét điểm chuẩn)',
+          ? 'Xét tuyển học bạ / tốt nghiệp THPT' 
+          : 'Học nghề thực hành (Tuyển thẳng / Đăng ký)',
         tuition: `${verifiedResult.tuitionFee} triệu (Tổng GĐ1: ${verifiedResult.totalPhase1Cost.toFixed(1)} triệu)`,
-        employment_rate: `Lương khởi điểm: ${verifiedResult.startingSalary} tr/tháng | Tích lũy: ${verifiedResult.experienceYearsBeforeOpening} | Vốn mở tiệm: ${verifiedResult.startupBudgetEstimate} triệu`,
+        employment_rate: `Lương khởi điểm: ${verifiedResult.startingSalary} tr/tháng | Thời gian tích lũy: ${verifiedResult.experienceYearsBeforeOpening || '1-2 năm'}`,
         vocational: verifiedResult,
         triage: {
           reflectionText: profileSummary,
           pathway: 'vocational',
-          triage_code: 'PHAN_LUONG_1'
+          triage_code: hasDeficit ? 'PHAN_LUONG_1' : 'PHAN_LUONG_2'
         },
         timestamp: new Date().toLocaleString(),
         verified_at: new Date().toISOString()
       };
 
-      // 1. Lưu đồng bộ vào LocalStorage
+      // 1. Lưu vào LocalStorage
       try {
         localStorage.setItem("cbas_step3_vocational", JSON.stringify(verifiedResult));
         localStorage.setItem("cbas_step3_evidence", JSON.stringify(step3Evidence));
@@ -238,24 +278,22 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
           admissionQuota: step3Evidence.employment_rate,
           completedAt: step3Evidence.timestamp
         }));
-        const currentMajor = profile?.target_career || profile?.targetMajor || 'Học nghề thực hành';
-        const currentSchool = verifiedResult.academyName || profile?.target_university || profile?.targetSchool || trainingTypeLabel;
         localStorage.setItem("cbas_step3_triage", JSON.stringify({
-          triageResult: 'In-depth (20 phút)',
-          triage_code: 'PHAN_LUONG_1',
+          triageResult: hasDeficit ? 'In-depth (20 phút)' : 'Fast-track (10 phút)',
+          triage_code: hasDeficit ? 'PHAN_LUONG_1' : 'PHAN_LUONG_2',
           pathway: 'vocational',
-          targetMajor: currentMajor,
-          targetSchool: currentSchool,
+          targetMajor: verifiedResult.targetMajor,
+          targetSchool: verifiedResult.academyName,
           reflectionText: profileSummary,
           vocationalData: verifiedResult
         }));
         localStorage.setItem('cbas_step4_active_stage', '4A');
-        localStorage.setItem('cbas_step4_active_triage', 'PHAN_LUONG_1');
+        localStorage.setItem('cbas_step4_active_triage', hasDeficit ? 'PHAN_LUONG_1' : 'PHAN_LUONG_2');
       } catch (e) {
         console.warn('Lỗi ghi LocalStorage:', e);
       }
 
-      // 2. Lưu trực tiếp vào Supabase (metacognitive_matrix)
+      // 2. Lưu trực tiếp vào Supabase
       try {
         let activeUserId = user?.id;
         if (!activeUserId) {
@@ -267,13 +305,13 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
           await supabase.from('metacognitive_matrix').insert([
             {
               student_id: activeUserId,
-              target_major: profile?.target_career || verifiedResult.academyName || 'Học nghề thực hành',
+              target_major: verifiedResult.targetMajor,
               evidence: profileSummary,
-              verified_sources: `Thẩm định ${trainingTypeLabel} & Kiểm toán kinh tế học nghề thực hành`,
+              verified_sources: `Thẩm định ${trainingTypeLabel}`,
               risk_analysis: hasDeficit 
-                ? `Cảnh báo thâm hụt tài chính -${deficit.toFixed(1)} triệu VNĐ (Nguy cơ đứt gãy việc học). Cần phương án vừa học vừa làm hoặc giãn tiến độ đóng học phí.` 
-                : 'Ngân sách học tập cân đối an toàn trong hạn mức vốn hiện có của gia đình.',
-              bias_check: 'Hóa giải ảo tưởng học nghề nhanh giàu, minh bạch bài toán chi phí thợ phụ và thời gian tích lũy tay nghề trước khi mở tiệm.',
+                ? `Cảnh báo thâm hụt tài chính -${deficit.toFixed(1)} triệu VNĐ. Cần trao đổi phương án giãn tiến độ nộp phí.` 
+                : 'Ngân sách học tập cân đối an toàn trong hạn mức vốn của gia đình.',
+              bias_check: 'Đối chiếu 4 nội dung nghề nghiệp thực tế với dữ liệu thị trường.',
               detected_bias: 'DEBIASED_SYSTEM_2',
               final_decision: 'VOCATIONAL_CALIBRATED'
             }
@@ -286,39 +324,38 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
       setIsSuccess(true);
       setIsSubmitting(false);
 
-      // 3. Tự động điều hướng mượt mà sang Bước 4 (Tham vấn 1-1) kèm tóm tắt hồ sơ
+      // 3. Tự động điều hướng sang Bước 4 (Tham vấn 1-1)
       setTimeout(() => {
         if (typeof onComplete === 'function') {
           onComplete(verifiedResult);
         } else {
-          navigate('/student/counseling');
+          navigate('/student/booking');
         }
       }, 700);
     }
   };
 
   return (
-    <div className="p-6 bg-slate-900 text-white rounded-2xl max-w-2xl mx-auto shadow-2xl border border-amber-500/30 transition-all">
+    <div className="p-6 bg-slate-900 text-white rounded-2xl max-w-3xl mx-auto shadow-2xl border border-amber-500/30 transition-all space-y-6">
       {/* Header Phân hệ */}
-      <div className="flex items-center space-x-2.5 mb-2">
-        <span className="px-2.5 py-1 bg-amber-500 text-slate-950 text-xs font-black rounded uppercase tracking-wide">
-          PHÂN HỆ HỌC NGHỀ THỰC HÀNH
-        </span>
-        <h2 className="text-xl font-bold text-amber-400">BƯỚC 3: THẨM ĐỊNH NGHỀ & BÀI TOÁN KINH TẾ</h2>
+      <div>
+        <div className="flex items-center space-x-2.5 mb-2">
+          <span className="px-2.5 py-1 bg-amber-500 text-slate-950 text-xs font-black rounded uppercase tracking-wide">
+            PHÂN HỆ HỌC NGHỀ THỰC HÀNH
+          </span>
+          <h2 className="text-xl font-bold text-amber-400">BƯỚC 3: ĐỐI CHIẾU LỰA CHỌN VỚI DỮ LIỆU THỰC TẾ</h2>
+        </div>
+        <p className="text-sm text-slate-300 leading-relaxed">
+          Đối chiếu 4 nội dung cốt lõi: Điều kiện xét tuyển, Yêu cầu học & làm nghề, Chi phí học tập và Cơ hội việc làm để chuẩn bị cho buổi tham vấn 1-1 cùng Mentor.
+        </p>
       </div>
 
-      <p className="text-sm text-slate-300 mb-5 leading-relaxed">
-        {isFormal 
-          ? 'Hệ thống đào tạo nghề chính quy theo chuẩn Bộ LĐ-TB&XH. Học sinh cần đối chiếu điều kiện xét tuyển học bạ/tốt nghiệp THPT, học phí tín chỉ/kỳ và điều kiện thực hành xưởng/doanh nghiệp:'
-          : 'Học nghề tư nhân là tự đầu tư kinh doanh. Hệ thống yêu cầu bạn đối chất các thông số chi phí thực tế và điều khoản thỏa thuận trước khi xuống tiền nộp học phí:'}
-      </p>
-
       {/* LỰA CHỌN LOẠI HÌNH ĐÀO TẠO NGHỀ */}
-      <div className="mb-6 p-3 bg-slate-800/90 rounded-xl border border-slate-700">
-        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2.5">
+      <div className="p-4 bg-slate-800/90 rounded-xl border border-slate-700 space-y-3">
+        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-wider">
           🎯 Chọn Loại Hình Đào Tạo Nghề:
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setData({ ...data, trainingType: 'formal' })}
@@ -331,7 +368,7 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
             <School className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isFormal ? 'text-amber-400' : 'text-slate-500'}`} />
             <div>
               <div className="font-bold text-sm text-white">Trường Cao đẳng / Trung cấp chính quy</div>
-              <div className="text-xs text-slate-400 mt-0.5">Bằng chính quy Bộ LĐ-TB&XH • Học phí theo kỳ • Xét tốt nghiệp THPT/học bạ</div>
+              <div className="text-xs text-slate-400 mt-0.5">Bằng chính quy • Học phí theo kỳ • Xét tốt nghiệp THPT/học bạ</div>
             </div>
           </button>
 
@@ -351,331 +388,600 @@ export default function Step3VocationalVerification({ profile, onComplete }) {
             </div>
           </button>
         </div>
+      </div>
 
-        {/* Hướng dẫn ngữ cảnh tương ứng */}
-        <div className="mt-2.5 pt-2 border-t border-slate-700/60 text-xs text-slate-300 flex items-center space-x-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-          <span>
-            {isFormal 
-              ? 'Lộ trình chính quy: Tập trung vào chứng chỉ nghề quốc gia, liên thông ĐH và hỗ trợ vay vốn HSSV.' 
-              : 'Lộ trình tư nhân: Cần chú trọng thời gian ra mẫu thật, minh bạch chi phí mua sắm đồ nghề và thị trường mở tiệm.'}
-          </span>
+      {/* =========================================================================
+          PHẦN 1: ĐIỀU KIỆN XÉT TUYỂN
+          ========================================================================= */}
+      <div className="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+            <School className="w-4 h-4 text-amber-400" />
+            <span>1. Điều Kiện Xét Tuyển / Tuyển Sinh</span>
+          </h3>
+          <span className="text-xs text-slate-400">Trường, ngành & tiêu chuẩn đầu vào</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Tên trường hoặc Cơ sở đào tạo nghề: <span className="text-amber-400">*</span>
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-amber-400 focus:outline-none"
+              placeholder={isFormal ? "VD: Cao đẳng Nghề Kỹ thuật Công nghệ..." : "VD: Viện tóc Barber Academy, Seoul Spa..."}
+              value={data.academyName}
+              onChange={(e) => setData({ ...data, academyName: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Ngành hoặc Nghề đào tạo cụ thể: <span className="text-amber-400">*</span>
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-amber-400 focus:outline-none"
+              placeholder="VD: Tạo mẫu tóc, Kỹ thuật ô tô, Làm bánh Á-Âu..."
+              value={data.targetMajor}
+              onChange={(e) => setData({ ...data, targetMajor: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Phương thức xét tuyển / tuyển sinh:</label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-amber-400 focus:outline-none"
+              placeholder="VD: Xét học bạ THPT, tốt nghiệp THCS, đăng ký trực tiếp..."
+              value={data.admissionMethod}
+              onChange={(e) => setData({ ...data, admissionMethod: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Điều kiện trúng tuyển / yêu cầu đầu vào:</label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-amber-400 focus:outline-none"
+              placeholder="VD: Tốt nghiệp THPT, đủ sức khỏe, phỏng vấn năng khiếu..."
+              value={data.admissionCriteria}
+              onChange={(e) => setData({ ...data, admissionCriteria: e.target.value })}
+            />
+          </div>
+        </div>
+
+        {/* Ô ghi nguồn & ngày tra cứu */}
+        <div className="p-3 bg-slate-900/90 rounded-lg border border-slate-700/80 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5 text-amber-400" />
+              Nguồn và ngày tra cứu thông tin tuyển sinh:
+            </span>
+            <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={data.noInfo1}
+                onChange={(e) => setData({ ...data, noInfo1: e.target.checked })}
+                className="rounded bg-slate-800 border-slate-600 text-amber-500"
+              />
+              <span className="text-[11px]">Chưa tìm được thông tin</span>
+            </label>
+          </div>
+          {!data.noInfo1 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <input
+                type="text"
+                placeholder="Nguồn (Website trường, thông báo tuyển sinh...)"
+                className="sm:col-span-2 bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupSource1}
+                onChange={(e) => setData({ ...data, lookupSource1: e.target.value })}
+              />
+              <input
+                type="date"
+                className="bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupDate1}
+                onChange={(e) => setData({ ...data, lookupDate1: e.target.value })}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Câu hỏi đối chiếu Phần 1 */}
+        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg space-y-1.5">
+          <label className="block text-xs font-bold text-amber-300">
+            ❓ Câu hỏi đối chiếu: Em đã đáp ứng điều kiện nào, còn cần chuẩn bị thêm điều gì?
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-xs focus:border-amber-400 focus:outline-none"
+            placeholder="Ghi lại nhận định của em về khả năng đáp ứng điều kiện xét tuyển..."
+            value={data.admissionReflection}
+            onChange={(e) => setData({ ...data, admissionReflection: e.target.value })}
+          />
         </div>
       </div>
 
-      <div className="space-y-4">
-        {/* Nhóm 0: Tên cơ sở / Trường */}
-        <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <label className="block text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-            <span>
-              {isFormal 
-                ? 'Tên Trường Cao đẳng / Trung cấp chính quy:' 
-                : 'Tên Cơ sở đào tạo tư nhân / Salon / Học viện:'}
-            </span>
-            <span className="text-amber-400/80 text-[11px] font-normal lowercase">(bắt buộc)</span>
+      {/* =========================================================================
+          PHẦN 2: YÊU CẦU HỌC TẬP VÀ CÔNG VIỆC
+          ========================================================================= */}
+      <div className="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h3 className="text-sm font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+            <Briefcase className="w-4 h-4 text-teal-400" />
+            <span>2. Yêu Cầu Học Tập Và Công Việc</span>
+          </h3>
+          <span className="text-xs text-slate-400">Kỹ năng thực hành & khó khăn thực tế</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Yêu cầu quan trọng 1 khi học và làm nghề:
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-teal-400 focus:outline-none"
+              placeholder="VD: Khéo tay, tư duy thẩm mỹ, cẩn thận tỉ mỉ..."
+              value={data.vocationalRequirement1}
+              onChange={(e) => setData({ ...data, vocationalRequirement1: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Yêu cầu quan trọng 2 khi học và làm nghề:
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-teal-400 focus:outline-none"
+              placeholder="VD: Kỹ năng giao tiếp khách hàng, khả năng chịu áp lực..."
+              value={data.vocationalRequirement2}
+              onChange={(e) => setData({ ...data, vocationalRequirement2: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs text-slate-400 mb-1">
+            Một khó khăn thực tế của việc học hoặc làm nghề này:
           </label>
           <input
             type="text"
-            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-amber-400 focus:outline-none transition-colors"
-            placeholder={
-              isFormal 
-                ? "VD: Cao đẳng Nghề Kỹ thuật Công nghệ, Cao đẳng Du lịch Sài Gòn, Trung cấp Kinh tế - Kỹ thuật..." 
-                : "VD: Học viện Tóc Barber Academy, Salon Seoul Spa, Trường Dạy Nghề Á Âu..."
-            }
-            value={data.academyName}
-            onChange={(e) => setData({ ...data, academyName: e.target.value })}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-teal-400 focus:outline-none"
+            placeholder="VD: Phải đứng liên tục nhiều giờ, tiếp xúc hóa chất, ca kíp muộn..."
+            value={data.vocationalDifficulty}
+            onChange={(e) => setData({ ...data, vocationalDifficulty: e.target.value })}
           />
-          <p className="text-[11px] text-slate-400 mt-1.5">
-            {isFormal 
-              ? '💡 Lưu ý: Đảm bảo trường có mã ngành chính quy được Tổng cục Giáo dục Nghề nghiệp cấp phép.' 
-              : '💡 Lưu ý: Kiểm tra giấy phép hoạt động dạy nghề tư nhân và uy tín thực tế của giảng viên.'}
-          </p>
         </div>
 
-        {/* Nhóm 1: Bảng tính chi phí & Cảnh báo thâm hụt */}
-        <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider flex items-center space-x-1.5">
-              <DollarSign className="w-4 h-4 text-cyan-400" />
-              <span>
-                {isFormal 
-                  ? '1. Bảng Tính Tổng Chi Phí Giai Đoạn 1 (Kỳ 1 / Năm 1 Chính Quy)' 
-                  : '1. Bảng Tính Tổng Chi Phí Giai Đoạn 1 (6 Tháng Học Việc Tư Nhân)'}
-              </span>
-            </h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-medium">Đơn vị: Triệu VNĐ</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">
-                {isFormal ? 'Học phí chính quy (kỳ 1/năm 1):' : 'Học phí trọn gói khóa học:'}
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder={isFormal ? "VD: 10" : "VD: 15"}
-                value={data.tuitionFee}
-                onChange={(e) => setData({ ...data, tuitionFee: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">
-                {isFormal ? 'Đồ nghề / bảo hộ / giáo trình:' : 'Mua bộ đồ nghề chuyên nghiệp:'}
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder={isFormal ? "VD: 3 (đồ nghề xưởng)" : "VD: 5 (kéo, tông đơ...)"}
-                value={data.toolkitCost}
-                onChange={(e) => setData({ ...data, toolkitCost: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">
-                {isFormal ? 'Sinh hoạt 6 tháng (KTX/Trọ):' : 'Sinh hoạt 6 tháng học việc:'}
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder="VD: 12 (ăn ở, đi lại)"
-                value={data.livingCost6Months}
-                onChange={(e) => setData({ ...data, livingCost6Months: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="mt-3 pt-2.5 border-t border-slate-700 flex flex-wrap justify-between items-center text-xs text-slate-300 gap-2">
-            <span>Vốn gia đình hiện có dự kiến: <strong className="text-amber-300 font-bold">{userSavings} triệu</strong></span>
-            <span>Tổng chi phí GĐ1: <strong className="text-emerald-400 font-bold">{totalPhase1Cost.toFixed(1)} triệu</strong></span>
-          </div>
-
-          {/* CẢNH BÁO ĐỎ NỔI BẬT VỀ THÂM HỤT TÀI CHÍNH & NGUY CƠ ĐỨT GÃY VIỆC HỌC */}
-          {hasDeficit && (
-            <div className="mt-4 p-4 rounded-xl bg-red-950/95 border-2 border-red-500 shadow-2xl text-red-100 animate-fadeIn space-y-3">
-              <div className="flex items-center space-x-2 text-red-400 font-extrabold text-sm uppercase tracking-wide">
-                <span className="p-1 bg-red-600 text-white rounded-md text-xs font-black">CẢNH BÁO ĐỎ</span>
-                <span>NGUY CƠ ĐỨT GÃY VIỆC HỌC DO THÂM HỤT TÀI CHÍNH</span>
-              </div>
-              
-              <div className="bg-red-900/50 p-3 rounded-lg border border-red-500/50">
-                <div className="flex justify-between items-center text-sm font-bold text-white mb-1">
-                  <span>Mức thâm hụt tài chính giai đoạn 1:</span>
-                  <span className="text-red-300 font-black text-base">-{deficit.toFixed(1)} Triệu VNĐ</span>
-                </div>
-                <p className="text-xs text-red-200 leading-relaxed">
-                  Tổng chi phí GĐ1 (<strong className="text-white">{totalPhase1Cost.toFixed(1)} triệu</strong>) đã vượt quá số vốn hiện có của gia đình (<strong className="text-amber-300">{userSavings} triệu</strong>). 
-                  Số tiền thiếu hụt là <strong className="text-red-300 font-bold">-{deficit.toFixed(1)} triệu đồng</strong>.
-                </p>
-              </div>
-
-              <div className="text-xs text-red-200 space-y-2 leading-relaxed">
-                <div className="flex items-start space-x-2">
-                  <span className="text-red-400 font-bold text-sm">⚠️</span>
-                  <p>
-                    <strong className="text-white">Nguy cơ đứt gãy việc học:</strong> Bạn có nguy cơ rất cao phải <strong>bỏ dở việc học giữa chừng</strong> (khi mới theo học 2-3 tháng) do cạn kiệt kinh phí sinh hoạt và không đủ tiền trang trải vật tư, dụng cụ thực hành phát sinh.
-                  </p>
-                </div>
-
-                <div className="flex items-start space-x-2">
-                  <span className="text-emerald-400 font-bold text-sm">💡</span>
-                  <div>
-                    <strong className="text-white">Phương án thích ứng bắt buộc trước khi nộp tiền:</strong>
-                    <ul className="list-disc list-inside mt-1 space-y-1 text-red-200">
-                      <li>Đàm phán chia nhỏ học phí nộp thành từng tháng hoặc từng đợt thay vì nộp cả cục.</li>
-                      <li>Lên kế hoạch vừa học vừa làm thêm ca phụ ngoài giờ (cần bù đắp tối thiểu {Math.ceil(deficit / 6)} triệu/tháng).</li>
-                      {isFormal && (
-                        <li>Tìm hiểu chính sách miễn giảm học phí và gói vay vốn sinh viên chính sách của Ngân hàng CSXH.</li>
-                      )}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Trạng thái an toàn vốn */}
-          {!hasDeficit && totalPhase1Cost > 0 && (
-            <div className="mt-3 p-3 rounded-lg bg-emerald-950/80 border border-emerald-500/60 text-xs text-emerald-200 flex items-center justify-between">
-              <span>✅ Vốn hiện có ({userSavings} tr) đáp ứng đủ chi phí GĐ1 ({totalPhase1Cost.toFixed(1)} tr).</span>
-              <span className="font-bold text-emerald-400">Dư phòng ngừa rủi ro: +{Math.abs(deficit).toFixed(1)} tr</span>
-            </div>
-          )}
-        </div>
-
-        {/* Nhóm 2: Điều khoản cam kết & Thực hành */}
-        <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <h3 className="text-sm font-bold text-cyan-400 mb-3 uppercase tracking-wider flex items-center space-x-1.5">
-            <FileCheck className="w-4 h-4 text-cyan-400" />
-            <span>
-              {isFormal 
-                ? '2. Chuẩn Đầu Ra & Điều Kiện Thực Hành Xưởng / Doanh Nghiệp' 
-                : '2. Cam Kết Tay Nghề Của Cơ Sở Đào Tạo Tư Nhân'}
-            </span>
-          </h3>
-
-          <div className="mb-3">
+        {/* Tiến độ thực hành & Hợp đồng */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div>
             <label className="block text-xs text-slate-400 mb-1">
-              {isFormal 
-                ? 'Thời gian bắt đầu được thực hành xưởng / thực tập doanh nghiệp (sau bao nhiêu tuần)?' 
-                : 'Sau bao nhiêu tuần học viên được tự tay thực hành trên mẫu người thật?'}
+              Sau bao nhiêu tuần học viên được tự tay thực hành xưởng/mẫu thật?
             </label>
             <input
               type="number"
               min="1"
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-              placeholder={isFormal ? "VD: 4 (tuần) hoặc 1 (học kỳ)" : "VD: 4 (nếu quá 8 tuần là bất thường)"}
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-teal-400 focus:outline-none"
+              placeholder="VD: 4 (nếu quá 8 tuần là bất thường)"
               value={data.weeksUntilRealHaircut}
               onChange={(e) => setData({ ...data, weeksUntilRealHaircut: e.target.value })}
             />
           </div>
 
-          <div className="space-y-2.5 pt-1">
-            <label className="flex items-start space-x-2.5 text-sm text-slate-300 cursor-pointer">
+          <div className="space-y-2 pt-5">
+            <label className="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={data.hasWrittenContract}
                 onChange={(e) => setData({ ...data, hasWrittenContract: e.target.checked })}
-                className="w-4 h-4 mt-0.5 rounded bg-slate-900 border-slate-600 text-amber-500 focus:ring-amber-400"
+                className="rounded bg-slate-900 border-slate-600 text-teal-500"
               />
-              <span className="font-semibold text-amber-300 text-xs sm:text-sm">
-                {isFormal 
-                  ? 'Có Giấy báo trúng tuyển / Hợp đồng đào tạo & Cam kết chuẩn đầu ra văn bằng chính quy bằng VĂN BẢN' 
-                  : 'Có Hợp đồng đào tạo nghề bằng VĂN BẢN (Tuyệt đối không thỏa thuận miệng)'}
-              </span>
+              <span>Có Hợp đồng đào tạo / Giấy cam kết bằng VĂN BẢN</span>
             </label>
-
-            <label className="flex items-start space-x-2.5 text-sm text-slate-300 cursor-pointer">
+            <label className="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={data.freeRetrainingIfFailed}
                 onChange={(e) => setData({ ...data, freeRetrainingIfFailed: e.target.checked })}
-                className="w-4 h-4 mt-0.5 rounded bg-slate-900 border-slate-600 text-amber-500 focus:ring-amber-400"
+                className="rounded bg-slate-900 border-slate-600 text-teal-500"
               />
-              <span className="text-xs sm:text-sm">
-                {isFormal 
-                  ? 'Trường có mạng lưới doanh nghiệp đối tác cam kết tiếp nhận thực tập và hỗ trợ việc làm sau tốt nghiệp' 
-                  : 'Cơ sở cam kết bổ túc / đào tạo lại miễn phí nếu hết 6 tháng chưa đạt chuẩn tay nghề cứng'}
-              </span>
+              <span>Cam kết đào tạo lại miễn phí nếu chưa vững tay nghề</span>
             </label>
           </div>
         </div>
 
-        {/* Nhóm 3: Khảo sát thị trường khởi nghiệp & Lộ trình việc làm */}
-        <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <h3 className="text-sm font-bold text-cyan-400 mb-3 uppercase tracking-wider flex items-center space-x-1.5">
-            <TrendingUp className="w-4 h-4 text-cyan-400" />
-            <span>
-              {isFormal 
-                ? '3. Khảo Sát Thị Trường Lao Động & Lộ Trình Phát Triển Sau Tốt Nghiệp' 
-                : '3. Khảo Sát Thị Trường Lao Động & Bài Toán Mở Tiệm Riêng'}
+        {/* Ô ghi nguồn & ngày tra cứu */}
+        <div className="p-3 bg-slate-900/90 rounded-lg border border-slate-700/80 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5 text-teal-400" />
+              Nguồn và ngày tra cứu yêu cầu nghề:
             </span>
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">
-                Mức lương dự kiến khi làm thợ phụ / nhân viên khởi điểm (Triệu VNĐ/tháng):
-              </label>
+            <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer">
               <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder={isFormal ? "VD: 6 (thực tế: 5 - 7 tr)" : "VD: 5 (thực tế: 4 - 6 tr)"}
-                value={data.startingSalary}
-                onChange={(e) => setData({ ...data, startingSalary: e.target.value })}
+                type="checkbox"
+                checked={data.noInfo2}
+                onChange={(e) => setData({ ...data, noInfo2: e.target.checked })}
+                className="rounded bg-slate-800 border-slate-600 text-teal-500"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">
-                Thời gian tích lũy kinh nghiệm dự kiến trước khi mở tiệm riêng / lên thợ chính:
-              </label>
+              <span className="text-[11px]">Chưa tìm được thông tin</span>
+            </label>
+          </div>
+          {!data.noInfo2 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <input
                 type="text"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-                placeholder="VD: 2 - 3 năm (tối thiểu 2 năm)"
-                value={data.experienceYearsBeforeOpening}
-                onChange={(e) => setData({ ...data, experienceYearsBeforeOpening: e.target.value })}
+                placeholder="Nguồn (Hỏi thợ đi trước, tin tuyển dụng, video nghề...)"
+                className="sm:col-span-2 bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupSource2}
+                onChange={(e) => setData({ ...data, lookupSource2: e.target.value })}
+              />
+              <input
+                type="date"
+                className="bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupDate2}
+                onChange={(e) => setData({ ...data, lookupDate2: e.target.value })}
               />
             </div>
-          </div>
+          )}
+        </div>
 
-          <div className="mb-3">
+        {/* Câu hỏi đối chiếu Phần 2 */}
+        <div className="p-3 bg-teal-500/10 border border-teal-500/30 rounded-lg space-y-1.5">
+          <label className="block text-xs font-bold text-teal-300">
+            ❓ Câu hỏi đối chiếu: Em có điểm mạnh hoặc trải nghiệm nào phù hợp với các yêu cầu trên? Em cần rèn luyện thêm điều gì?
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-xs focus:border-teal-400 focus:outline-none"
+            placeholder="Ghi lại điểm mạnh của bản thân và điều cần rèn luyện..."
+            value={data.skillsReflection}
+            onChange={(e) => setData({ ...data, skillsReflection: e.target.value })}
+          />
+        </div>
+      </div>
+
+      {/* =========================================================================
+          PHẦN 3: CHI PHÍ HỌC TẬP
+          ========================================================================= */}
+      <div className="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h3 className="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <span>3. Chi Phí Học Tập & Sinh Hoạt</span>
+          </h3>
+          <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">Đơn vị: Triệu VNĐ</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
             <label className="block text-xs text-slate-400 mb-1">
-              {isFormal 
-                ? 'Dự toán tổng số vốn để mở cơ sở / xưởng dịch vụ riêng sau này (Triệu VNĐ):' 
-                : 'Dự toán tổng số vốn để mở tiệm riêng sau này (Triệu VNĐ):'}
+              Thời gian đào tạo & Học phí:
             </label>
             <input
               type="number"
-              step="1"
+              step="0.5"
               min="0"
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-amber-400 focus:outline-none"
-              placeholder="Cọc nhà + decor + máy móc (Thực tế tối thiểu: 60 - 80 tr)"
-              value={data.startupBudgetEstimate}
-              onChange={(e) => setData({ ...data, startupBudgetEstimate: e.target.value })}
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-emerald-400 focus:outline-none"
+              placeholder="VD: 15 (triệu)"
+              value={data.tuitionFee}
+              onChange={(e) => setData({ ...data, tuitionFee: e.target.value })}
             />
           </div>
 
-          <label className="flex items-start space-x-2.5 text-sm text-slate-300 cursor-pointer pt-1">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Mua đồ nghề / vật tư thực hành:
+            </label>
             <input
-              type="checkbox"
-              checked={data.hasSurveyedCompetitors}
-              onChange={(e) => setData({ ...data, hasSurveyedCompetitors: e.target.checked })}
-              className="w-4 h-4 mt-0.5 rounded bg-slate-900 border-slate-600 text-amber-500 focus:ring-amber-400"
+              type="number"
+              step="0.5"
+              min="0"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-emerald-400 focus:outline-none"
+              placeholder="VD: 5 (triệu)"
+              value={data.toolkitCost}
+              onChange={(e) => setData({ ...data, toolkitCost: e.target.value })}
             />
-            <span className="text-xs sm:text-sm">
-              {isFormal 
-                ? 'Tôi đã khảo sát nhu cầu tuyển dụng thực tế của doanh nghiệp và mật độ đối thủ cùng nghề trong khu vực' 
-                : 'Tôi đã trực tiếp đếm số lượng tiệm cùng nghề trong bán kính 2km tại khu vực dự định làm việc / mở tiệm'}
-            </span>
-          </label>
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Chi phí sinh hoạt dự kiến:
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-sm focus:border-emerald-400 focus:outline-none"
+              placeholder="VD: 12 (triệu / 6 tháng)"
+              value={data.livingCost6Months}
+              onChange={(e) => setData({ ...data, livingCost6Months: e.target.value })}
+            />
+          </div>
         </div>
 
-        {/* Khối Cảnh Báo Lỗi / Rủi Ro Xác Thực */}
-        {warnings.length > 0 && (
-          <div className="bg-red-950/90 border border-red-500 p-4 rounded-xl space-y-2 text-xs text-red-200 animate-fadeIn shadow-lg">
-            <p className="font-bold text-red-400 text-sm flex items-center space-x-1.5">
-              <ShieldAlert className="w-4 h-4 text-red-400" />
-              <span>DỮ LIỆU ĐANG CẢNH BÁO RỦI RO LỚN CẦN HIỆU CHỈNH:</span>
-            </p>
-            {warnings.map((w, idx) => (
-              <p key={idx} className="leading-relaxed pl-2 border-l-2 border-red-500/60">{w}</p>
+        {/* 4 mức khả năng đáp ứng */}
+        <div>
+          <label className="block text-xs text-slate-400 mb-2 font-semibold">
+            Khả năng đáp ứng chi phí của gia đình:
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { id: 'CAN_MANAGE', label: 'Có thể đáp ứng' },
+              { id: 'NEED_SUPPORT', label: 'Cần hỗ trợ' },
+              { id: 'NEED_FAMILY_TALK', label: 'Cần trao đổi với gia đình' },
+              { id: 'UNCLEAR', label: 'Chưa rõ' }
+            ].map(opt => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setData({ ...data, financialFeasibility: opt.id })}
+                className={`p-2 rounded-lg text-xs font-bold border transition cursor-pointer text-center ${
+                  data.financialFeasibility === opt.id
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400'
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
             ))}
           </div>
-        )}
+        </div>
 
-        {/* Thông báo thành công */}
-        {isSuccess && (
-          <div className="bg-emerald-950/90 border border-emerald-500 p-4 rounded-xl text-xs text-emerald-200 flex items-center space-x-2 shadow-lg">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-            <span>
-              ✅ ĐÃ ĐỐI CHẤT THÀNH CÔNG: Toàn bộ điều kiện pháp lý, bài toán kinh tế và rủi ro cạnh tranh đã được thẩm định minh bạch! Đang chuyển sang Bước 4 (Tham vấn 1-1)...
-            </span>
+        {/* Thâm hụt tài chính cảnh báo */}
+        {hasDeficit && (
+          <div className="p-3 rounded-lg bg-red-950/80 border border-red-500 text-xs text-red-200">
+            ⚠️ <strong>Cảnh báo thâm hụt:</strong> Tổng chi phí ({totalPhase1Cost.toFixed(1)} triệu) vượt hạn mức gia đình ({userSavings} triệu) là -{deficit.toFixed(1)} triệu. Cần lên phương án vừa học vừa làm hoặc giãn nợ học phí!
           </div>
         )}
 
-        {/* Nút hành động */}
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={handleVerify}
-          className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all shadow-lg uppercase tracking-wider mt-2 cursor-pointer active:scale-[0.99] flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <span>{isSubmitting ? 'ĐANG LƯU DỮ LIỆU & ĐIỀU HƯỚNG...' : 'XÁC THỰC RỦI RO & HOÀN THIỆN HỒ SƠ NGHỀ'}</span>
-          <ArrowRight className="w-4 h-4 text-slate-950" />
-        </button>
+        {/* Ô ghi nguồn & ngày tra cứu */}
+        <div className="p-3 bg-slate-900/90 rounded-lg border border-slate-700/80 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5 text-emerald-400" />
+              Nguồn và ngày tra cứu học phí & chi phí:
+            </span>
+            <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={data.noInfo3}
+                onChange={(e) => setData({ ...data, noInfo3: e.target.checked })}
+                className="rounded bg-slate-800 border-slate-600 text-emerald-500"
+              />
+              <span className="text-[11px]">Chưa tìm được thông tin</span>
+            </label>
+          </div>
+          {!data.noInfo3 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <input
+                type="text"
+                placeholder="Nguồn (Bảng học phí cơ sở, khảo sát trọ/đồ nghề...)"
+                className="sm:col-span-2 bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupSource3}
+                onChange={(e) => setData({ ...data, lookupSource3: e.target.value })}
+              />
+              <input
+                type="date"
+                className="bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupDate3}
+                onChange={(e) => setData({ ...data, lookupDate3: e.target.value })}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Câu hỏi đối chiếu Phần 3 */}
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg space-y-1.5">
+          <label className="block text-xs font-bold text-emerald-300">
+            ❓ Câu hỏi đối chiếu: Em dự kiến làm gì nếu chi phí vượt khả năng của gia đình?
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-xs focus:border-emerald-400 focus:outline-none"
+            placeholder="Phương án dự phòng tài chính của em..."
+            value={data.financialReflection}
+            onChange={(e) => setData({ ...data, financialReflection: e.target.value })}
+          />
+        </div>
       </div>
+
+      {/* =========================================================================
+          PHẦN 4: CƠ HỘI VIỆC LÀM
+          ========================================================================= */}
+      <div className="bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h3 className="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-sky-400" />
+            <span>4. Cơ Hội Việc Làm & Lộ Trình Nghề</span>
+          </h3>
+          <span className="text-xs text-slate-400">Vị trí, lương khởi điểm & yêu cầu tuyển dụng</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Một vị trí công việc học sinh muốn làm sau tốt nghiệp:
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-sky-400 focus:outline-none"
+              placeholder="VD: Thợ phụ, Thợ chính, Kỹ thuật viên bảo dưỡng..."
+              value={data.targetJobRole}
+              onChange={(e) => setData({ ...data, targetJobRole: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Mức lương khởi điểm dự kiến (Triệu VNĐ/tháng):
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-sky-400 focus:outline-none"
+              placeholder="VD: 6 (thực tế 5 - 7 triệu)"
+              value={data.startingSalary}
+              onChange={(e) => setData({ ...data, startingSalary: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Yêu cầu tuyển dụng 1 đối với người mới ra trường:
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-sky-400 focus:outline-none"
+              placeholder="VD: Nắm vững quy trình thao tác cơ bản..."
+              value={data.jobRequirement1}
+              onChange={(e) => setData({ ...data, jobRequirement1: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Yêu cầu tuyển dụng 2 đối với người mới ra trường:
+            </label>
+            <input
+              type="text"
+              className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-sm focus:border-sky-400 focus:outline-none"
+              placeholder="VD: Chăm chỉ, đúng giờ, sẵn sàng học việc..."
+              value={data.jobRequirement2}
+              onChange={(e) => setData({ ...data, jobRequirement2: e.target.value })}
+            />
+          </div>
+        </div>
+
+        {/* Ô ghi nguồn & ngày tra cứu */}
+        <div className="p-3 bg-slate-900/90 rounded-lg border border-slate-700/80 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5 text-sky-400" />
+              Nguồn và ngày tra cứu cơ hội việc làm:
+            </span>
+            <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={data.noInfo4}
+                onChange={(e) => setData({ ...data, noInfo4: e.target.checked })}
+                className="rounded bg-slate-800 border-slate-600 text-sky-500"
+              />
+              <span className="text-[11px]">Chưa tìm được thông tin</span>
+            </label>
+          </div>
+          {!data.noInfo4 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <input
+                type="text"
+                placeholder="Nguồn (Trang tuyển dụng việc làm, hỏi trực tiếp cơ sở...)"
+                className="sm:col-span-2 bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupSource4}
+                onChange={(e) => setData({ ...data, lookupSource4: e.target.value })}
+              />
+              <input
+                type="date"
+                className="bg-slate-800 border border-slate-600 rounded p-2 text-white"
+                value={data.lookupDate4}
+                onChange={(e) => setData({ ...data, lookupDate4: e.target.value })}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Câu hỏi đối chiếu Phần 4 */}
+        <div className="p-3 bg-sky-500/10 border border-sky-500/30 rounded-lg space-y-1.5">
+          <label className="block text-xs font-bold text-sky-300">
+            ❓ Câu hỏi đối chiếu: Em cần chuẩn bị gì để đáp ứng yêu cầu công việc này? Điều gì em muốn hỏi thêm mentor?
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white text-xs focus:border-sky-400 focus:outline-none"
+            placeholder="Điều em cần chuẩn bị và thắc mắc gửi mentor..."
+            value={data.jobReflection}
+            onChange={(e) => setData({ ...data, jobReflection: e.target.value })}
+          />
+        </div>
+      </div>
+
+      {/* =========================================================================
+          TỔNG KẾT CUỐI BƯỚC 3
+          ========================================================================= */}
+      <div className="bg-slate-800/90 p-5 rounded-xl border border-indigo-500/40 space-y-3">
+        <h3 className="text-sm font-bold text-indigo-300 uppercase tracking-wide flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-indigo-400" />
+          <span>Tổng Kết Đối Chiếu & Câu Hỏi Mang Sang Buổi Tham Vấn 1-1</span>
+        </h3>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-300 mb-1">
+            Điều em đã hiểu thêm sau khi đối chiếu dữ liệu thực tế:
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-xs focus:border-indigo-400 focus:outline-none"
+            placeholder="VD: Em hiểu rõ hơn về thời gian đứng làm việc thực tế và chi phí đồ nghề ban đầu..."
+            value={data.understoodMore}
+            onChange={(e) => setData({ ...data, understoodMore: e.target.value })}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-300 mb-1">
+            Câu hỏi em cần mang sang buổi tham vấn 1-1 với Mentor (Bước 4):
+          </label>
+          <textarea
+            rows={2}
+            className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white text-xs focus:border-indigo-400 focus:outline-none"
+            placeholder="VD: Thầy/Cô cho em hỏi sau khi ra trường có thể vừa làm vừa học nâng cao tay nghề ở đâu..."
+            value={data.mentorQuestionsText}
+            onChange={(e) => setData({ ...data, mentorQuestionsText: e.target.value })}
+          />
+        </div>
+      </div>
+
+      {/* Khối Cảnh Báo Lỗi / Rủi Ro */}
+      {warnings.length > 0 && (
+        <div className="bg-red-950/90 border border-red-500 p-4 rounded-xl space-y-2 text-xs text-red-200 animate-fadeIn shadow-lg">
+          <p className="font-bold text-red-400 text-sm flex items-center space-x-1.5">
+            <ShieldAlert className="w-4 h-4 text-red-400" />
+            <span>CÁC ĐIỂM CẦN LƯU Ý KHI ĐỐI CHIẾU DỮ LIỆU:</span>
+          </p>
+          {warnings.map((w, idx) => (
+            <p key={idx} className="leading-relaxed pl-2 border-l-2 border-red-500/60">{w}</p>
+          ))}
+        </div>
+      )}
+
+      {/* Thông báo thành công */}
+      {isSuccess && (
+        <div className="bg-emerald-950/90 border border-emerald-500 p-4 rounded-xl text-xs text-emerald-200 flex items-center space-x-2 shadow-lg">
+          <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+          <span>
+            ✅ ĐÃ ĐỐI CHIẾU THÀNH CÔNG: Dữ liệu 4 phần đã được ghi nhận đầy đủ! Đang chuyển tiếp sang Bước 4 (Tham vấn 1-1)...
+          </span>
+        </div>
+      )}
+
+      {/* Nút hoàn thành */}
+      <button
+        type="button"
+        disabled={isSubmitting}
+        onClick={handleVerify}
+        className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all shadow-lg uppercase tracking-wider mt-2 cursor-pointer active:scale-[0.99] flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span>{isSubmitting ? 'ĐANG LƯU DỮ LIỆU & ĐIỀU HƯỚNG...' : 'HOÀN TẤT ĐỐI CHIẾU ➔ CHUYỂN SANG BƯỚC 4: THAM VẤN 1-1'}</span>
+        <ArrowRight className="w-4 h-4 text-slate-950" />
+      </button>
     </div>
   );
 }

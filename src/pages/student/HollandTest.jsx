@@ -1051,7 +1051,7 @@ const HollandTest = () => {
       localStorage.setItem('cbas_step2_anchor_fingerprint', currentFingerprint)
     } catch(e) {}
 
-    setToast({ type: 'success', message: '✓ Đã ghi nhận Mỏ neo chủ quan (T₀)! Tiếp tục thực hiện 30 câu hỏi trắc nghiệm RIASEC.' })
+    setToast({ type: 'success', message: '✓ Đã ghi nhận Nguyện vọng ban đầu! Tiếp tục thực hiện 30 câu hỏi trắc nghiệm RIASEC.' })
     setStepPhase('quiz')
     setCurrentPage(0)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1104,7 +1104,7 @@ const HollandTest = () => {
     }
 
     if (!targetMajor.trim() || !reason.trim() || !expectedIncome) {
-      setToast({ type: 'warning', message: 'Vui lòng kiểm tra lại thông tin mỏ neo chủ quan T0!' })
+      setToast({ type: 'warning', message: 'Vui lòng kiểm tra lại thông tin nguyện vọng ban đầu!' })
       setStepPhase('anchor')
       return
     }
@@ -1366,7 +1366,7 @@ const HollandTest = () => {
     setAnswers(initialAnswers)
     setStepPhase('anchor')
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    setToast({ type: 'info', message: 'Đã thiết lập lại Bước 1. Em hãy bắt đầu bằng việc khai báo mỏ neo chủ quan T₀!' })
+    setToast({ type: 'info', message: 'Đã thiết lập lại Bước 1. Em hãy bắt đầu bằng việc khai báo nguyện vọng ban đầu!' })
   }
 
   const getHollandDescription = (code) => {
@@ -1401,8 +1401,8 @@ const HollandTest = () => {
       <StepProgressHeader 
         currentStep={1} 
         onResetStep={handleResetAll}
-        title="Bước 1: Trắc Nghiệm Thiên Hướng (Holland RIASEC) & Mỏ Neo T0" 
-        subtitle="Ghi nhận xuất phát điểm nhận thức ban đầu (Initial Anchor) để tạo nguyên liệu cho AI phản biện ở bước sau." 
+        title="Bước 1: Nguyện vọng ban đầu" 
+        subtitle="Xác lập thiên hướng nghề nghiệp và nguyện vọng ban đầu qua bộ trắc nghiệm và câu hỏi định hướng." 
       />
 
       {/* KHUNG ĐỊNH HƯỚNG NGHIÊN CỨU CHUẨN VISEF 2026 (3 TRỤ CỘT CỐT LÕI) */}
@@ -1417,7 +1417,7 @@ const HollandTest = () => {
                 QUY TRÌNH CAN THIỆP HÀNH VI CBAS (VISEF 2026)
               </span>
               <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
-                Bước 1 — Bộc lộ mỏ neo và Khảo sát thiên hướng ban đầu (T₀)
+                Bước 1 — Xác lập nguyện vọng ban đầu và Khảo sát thiên hướng
               </h2>
             </div>
           </div>
@@ -1517,7 +1517,7 @@ const HollandTest = () => {
             }`}
           >
             <Anchor className="w-3.5 h-3.5" />
-            <span>1. Mỏ neo chủ quan (T₀)</span>
+            <span>1. Nguyện vọng ban đầu</span>
           </button>
 
           <button
@@ -1573,7 +1573,7 @@ const HollandTest = () => {
         </div>
 
         <div className="text-right text-[11px] font-bold text-slate-500 px-2">
-          {stepPhase === 'anchor' && '🎯 Chặng 1/3: Khai báo mỏ neo T₀'}
+          {stepPhase === 'anchor' && '🎯 Chặng 1/3: Khai báo nguyện vọng ban đầu'}
           {stepPhase === 'quiz' && `📋 Chặng 2/3: Câu ${currentPage * 5 + 1} - ${Math.min((currentPage + 1) * 5, 30)}/30`}
           {stepPhase === 'result' && '⚡ Chặng 3/3: Đối chiếu & Chuyển tiếp'}
           {stepPhase === 'journal' && '📝 Chặng 4: Nhật ký & Sản phẩm phản tư'}
@@ -1581,7 +1581,7 @@ const HollandTest = () => {
       </div>
 
       {/* ========================================================================= */}
-      {/* GIAI ĐOẠN 1: BỘC LỘ MỎ NEO CHỦ QUAN (T0)                                   */}
+      {/* GIAI ĐOẠN 1: BỘC LỘ NGUYỆN VỌNG BAN ĐẦU                                    */}
       {/* ========================================================================= */}
       {stepPhase === 'anchor' && (
         <div className="bg-white border-2 border-amber-300 p-6 rounded-sm space-y-6 shadow-sm animate-reveal">
@@ -1591,7 +1591,7 @@ const HollandTest = () => {
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                GIAI ĐOẠN 1: BỘC LỘ MỎ NEO CHỦ QUAN (T₀) — SOCRACAREER KHKT
+                GIAI ĐOẠN 1: BỘC LỘ NGUYỆN VỌNG BAN ĐẦU — SOCRACAREER
               </span>
               <h2 className="text-base sm:text-lg font-black text-slate-900">
                 Khai báo Ngành nghề mục tiêu, Kỳ vọng thu nhập & Tự chấm điểm tự tin (Conf)
@@ -1708,7 +1708,7 @@ const HollandTest = () => {
             <div className="space-y-2.5 bg-slate-50 p-4 rounded-sm border border-slate-200">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-800">
-                  3. Mức độ tự tin trúng tuyển và theo nghề (Thang đo T0: 1 - 10 điểm): <span className="text-rose-500">*</span>
+                  3. Mức độ tự tin trúng tuyển và theo nghề (1 - 10 điểm): <span className="text-rose-500">*</span>
                 </label>
                 <span className="text-sm font-black px-2.5 py-0.5 rounded-sm bg-brand-600 text-white">
                   {confidenceScore} / 10 điểm
@@ -1805,7 +1805,7 @@ const HollandTest = () => {
               onClick={handleConfirmAnchor}
               className="w-full sm:w-auto py-2.5 px-6 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs uppercase tracking-wider rounded-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Xác nhận Mỏ neo T₀ ➔ Tiếp tục: Khảo sát RIASEC (30 câu)</span>
+              <span>Xác nhận Nguyện vọng ban đầu ➔ Tiếp tục: Khảo sát RIASEC (30 câu)</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -1909,7 +1909,7 @@ const HollandTest = () => {
               className="text-xs font-bold uppercase tracking-wider gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
-              {currentPage === 0 ? 'Quay lại Form Mỏ neo T₀' : 'Trang trước'}
+              {currentPage === 0 ? 'Quay lại Form Nguyện vọng ban đầu' : 'Trang trước'}
             </Button>
 
             <span className="text-xs text-slate-500 font-bold">
@@ -1974,7 +1974,7 @@ const HollandTest = () => {
             <div className="flex items-center gap-2 border-b border-amber-200 pb-2">
               <Anchor className="w-5 h-5 text-amber-600" />
               <h3 className="font-extrabold text-xs sm:text-sm text-amber-950 uppercase tracking-wider">
-                ⚓ MỎ NEO NHẬN THỨC BAN ĐẦU (INITIAL ANCHOR T₀) ĐÃ THIẾT LẬP
+                ⚓ NGUYỆN VỌNG NGHỀ NGHIỆP BAN ĐẦU ĐÃ THIẾT LẬP
               </h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -2047,7 +2047,7 @@ const HollandTest = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div className="bg-white p-4 rounded border border-sky-200 space-y-2 shadow-2xs">
                 <span className="text-amber-800 font-black text-[11px] block uppercase tracking-wide">
-                  ⚓ Mỏ neo chủ quan ban đầu (T₀)
+                  ⚓ Nguyện vọng ban đầu
                 </span>
                 <p className="text-slate-900 font-bold text-sm">
                   {result?.anchorData?.target_major || targetMajor} ({result?.anchorData?.target_university || targetSchool})

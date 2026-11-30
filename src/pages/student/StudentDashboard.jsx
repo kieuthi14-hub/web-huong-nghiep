@@ -288,9 +288,9 @@ const StudentDashboard = () => {
     {
       step: 1,
       to: '/student/holland',
-      title: 'Bước 1: Trắc Nghiệm Thiên Hướng (Holland RIASEC)',
-      shortTitle: '1. Holland & Mỏ Neo T0',
-      subtitle: 'Xác lập xuất phát điểm nhận thức ban đầu (Initial Anchor T0) và khám phá 6 nhóm tính cách nghề nghiệp.',
+      title: 'Bước 1: Nguyện vọng ban đầu',
+      shortTitle: '1. Nguyện vọng ban đầu',
+      subtitle: 'Xác lập thiên hướng nghề nghiệp và nguyện vọng ban đầu qua bộ trắc nghiệm và câu hỏi định hướng.',
       icon: ClipboardList,
       color: 'emerald',
       gradient: 'from-emerald-500 to-teal-600',
@@ -304,17 +304,17 @@ const StudentDashboard = () => {
       isActive: nextActiveStep === 1,
       metrics: stepData.step1Done ? [
         { label: 'Mã RIASEC', value: stepData.hollandCode || 'Đã hoàn thành' },
-        { label: 'Mục tiêu T0', value: stepData.targetMajor || 'Đã xác lập' },
+        { label: 'Nguyện vọng ban đầu', value: stepData.targetMajor || 'Đã xác lập' },
         { label: 'Tự tin ban đầu', value: stepData.confidenceT0 ? `${stepData.confidenceT0}/10` : 'Đã ghi nhận' }
       ] : null,
-      ctaText: stepData.step1Done ? 'Xem Lại Xuất Phát Điểm T0' : 'Bắt Đầu Làm Trắc Nghiệm Ngay'
+      ctaText: stepData.step1Done ? 'Xem Lại Nguyện Vọng Ban Đầu' : 'Bắt Đầu Làm Trắc Nghiệm Ngay'
     },
     {
       step: 2,
       to: '/student/debias-agent',
-      title: 'Bước 2: AI Tham Vấn Phản Tư (Socratic Agent)',
-      shortTitle: '2. AI Socrates',
-      subtitle: 'Đối thoại phản biện cùng Trợ lý AI để bóc tách các điểm mù tư duy, trào lưu số đông và khoảng cách năng lực.',
+      title: 'Bước 2: AI Socrates phản tư',
+      shortTitle: '2. AI Socrates phản tư',
+      subtitle: 'Đối thoại phản tư cùng AI Socrates để xem lại lý do lựa chọn và xác định các điều cần kiểm chứng.',
       icon: Sparkles,
       color: 'amber',
       gradient: 'from-amber-500 to-orange-500',
@@ -327,17 +327,17 @@ const StudentDashboard = () => {
       isUnlocked: isStepUnlocked(2, currentProgress),
       isActive: nextActiveStep === 2,
       metrics: stepData.step2Done ? [
-        { label: 'Hội thoại Socratic', value: '4 Giai đoạn hoàn tất' },
-        { label: 'Phân luồng tư vấn', value: stepData.step2Triage || 'Đã sàng lọc' }
+        { label: 'Hội thoại Socratic', value: 'Đã hoàn tất các chặng' },
+        { label: 'Gợi ý mức hỗ trợ', value: stepData.step2Triage || 'Đã gợi ý' }
       ] : null,
       ctaText: stepData.step2Done ? 'Xem Lại Biên Bản Phản Tư' : (isStepUnlocked(2, currentProgress) ? 'Bắt Đầu Đối Thoại Cùng AI' : '🔒 Khóa - Cần xong Bước 1')
     },
     {
       step: 3,
       to: '/student/fact-check',
-      title: 'Bước 3: Đối Chứng Dữ Liệu Khách Quan',
-      shortTitle: '3. Đối Chứng Dữ Liệu',
-      subtitle: 'Nhập điểm học bạ, đối chiếu điểm chuẩn thực tế 2 năm và phân tích khoảng cách điểm số (scoreGap).',
+      title: 'Bước 3: Đối chiếu lựa chọn với dữ liệu thực tế',
+      shortTitle: '3. Đối chiếu dữ liệu thực tế',
+      subtitle: 'Đối chiếu 4 nội dung: điều kiện xét tuyển, yêu cầu học tập - công việc, chi phí và cơ hội việc làm.',
       icon: GraduationCap,
       color: 'blue',
       gradient: 'from-blue-600 to-indigo-600',
@@ -350,17 +350,17 @@ const StudentDashboard = () => {
       isUnlocked: isStepUnlocked(3, currentProgress),
       isActive: nextActiveStep === 3,
       metrics: stepData.step3Done ? [
-        { label: 'Chênh lệch điểm', value: stepData.scoreGap !== null ? `${stepData.scoreGap > 0 ? '+' : ''}${stepData.scoreGap}đ` : 'Đã tính' },
-        { label: 'Điểm chuẩn 2 năm', value: stepData.cutoffScore ? `${stepData.cutoffScore}đ` : 'Đã đối chứng' }
+        { label: 'Chênh lệch điểm', value: stepData.scoreGap !== null ? `${stepData.scoreGap > 0 ? '+' : ''}${stepData.scoreGap}đ` : 'Đã đối chiếu' },
+        { label: 'Điểm chuẩn 2 năm', value: stepData.cutoffScore ? `${stepData.cutoffScore}đ` : 'Đã tra cứu' }
       ] : null,
-      ctaText: stepData.step3Done ? 'Xem Lại Dữ Liệu Điểm Số' : (isStepUnlocked(3, currentProgress) ? 'Tra Cứu & Đối Chứng Dữ Liệu' : '🔒 Khóa - Cần xong Bước 2')
+      ctaText: stepData.step3Done ? 'Xem Lại Dữ Liệu Đối Chiếu' : (isStepUnlocked(3, currentProgress) ? 'Đối Chiếu Với Dữ Liệu Thực Tế' : '🔒 Khóa - Cần xong Bước 2')
     },
     {
       step: 4,
       to: '/student/booking',
-      title: 'Bước 4: Tư Vấn 1-1 Đối Chứng Thực Tế',
-      shortTitle: '4. Tư Vấn 1-1 Thực Tế',
-      subtitle: 'Xuất Hồ sơ lâm sàng mang theo gặp Mentor/Cố vấn và ghi lại Nhật ký thu hoạch sau buổi đối thoại.',
+      title: 'Bước 4: Tham vấn 1-1',
+      shortTitle: '4. Tham vấn 1-1',
+      subtitle: 'Tham vấn 1-1 cùng mentor dựa trên tiêu chí gợi ý mức hỗ trợ (10 phút hoặc 20 phút) và ghi chép thu hoạch.',
       icon: CalendarDays,
       color: 'violet',
       gradient: 'from-violet-600 to-purple-600',
@@ -373,17 +373,17 @@ const StudentDashboard = () => {
       isUnlocked: isStepUnlocked(4, currentProgress),
       isActive: nextActiveStep === 4,
       metrics: stepData.step4Done ? [
-        { label: 'Hồ sơ đối chất 4A', value: 'Đã sẵn sàng in/lưu' },
-        { label: 'Nhật ký thu hoạch 4B', value: 'Đã hoàn tất đúc kết' }
+        { label: 'Hồ sơ tham vấn 4A', value: 'Đã sẵn sàng' },
+        { label: 'Nhật ký thu hoạch 4B', value: 'Đã ghi nhận' }
       ] : null,
-      ctaText: stepData.step4Done ? 'Xem Hồ Sơ & Nhật Ký 4B' : (isStepUnlocked(4, currentProgress) ? 'Chuẩn Bị Gặp Cố Vấn 1-1' : '🔒 Khóa - Cần xong Bước 3')
+      ctaText: stepData.step4Done ? 'Xem Hồ Sơ & Nhật Ký Bước 4' : (isStepUnlocked(4, currentProgress) ? 'Chuẩn Bị Tham Vấn 1-1' : '🔒 Khóa - Cần xong Bước 3')
     },
     {
       step: 5,
       to: '/student/reflection',
-      title: 'Bước 5: Kế Hoạch Hành Động Tự Chủ (Action Triad)',
-      shortTitle: '5. Hành Động & Tự Tin T2',
-      subtitle: 'Đo lường mức tự tin thực tế T2, thiết lập Tam giác hành động 3 trụ cột và xuất Hồ sơ Phản tư toàn diện A4/PDF.',
+      title: 'Bước 5: Tam giác nguyện vọng',
+      shortTitle: '5. Tam giác nguyện vọng',
+      subtitle: 'Thiết lập Tam giác nguyện vọng 3 nấc thích ứng và kế hoạch hành động tự chủ sau can thiệp.',
       icon: Brain,
       color: 'rose',
       gradient: 'from-rose-600 to-pink-600',
@@ -396,11 +396,11 @@ const StudentDashboard = () => {
       isUnlocked: isStepUnlocked(5, currentProgress),
       isActive: nextActiveStep === 5,
       metrics: stepData.step5Done ? [
-        { label: 'Tự tin thực tế T2', value: stepData.confidenceT2 ? `${stepData.confidenceT2}/10` : 'Đã đo lường' },
-        { label: 'Tam giác hành động', value: 'Đã cam kết thực hiện' },
-        { label: 'Hồ sơ tổng thể A4', value: 'Sẵn sàng in/tải' }
+        { label: 'Độ tự tin sau hiệu chuẩn', value: stepData.confidenceT2 ? `${stepData.confidenceT2}/10` : 'Đã ghi nhận' },
+        { label: 'Tam giác nguyện vọng', value: 'Đã thiết lập' },
+        { label: 'Kế hoạch hành động', value: 'Sẵn sàng thực hiện' }
       ] : null,
-      ctaText: stepData.step5Done ? 'Xem Hồ Sơ Toàn Diện 5 Bước' : (isStepUnlocked(5, currentProgress) ? 'Thiết Lập Kế Hoạch Bứt Phá' : '🔒 Khóa - Cần xong Bước 4')
+      ctaText: stepData.step5Done ? 'Xem Tam Giác Nguyện Vọng' : (isStepUnlocked(5, currentProgress) ? 'Thiết Lập Tam Giác Nguyện Vọng' : '🔒 Khóa - Cần xong Bước 4')
     }
   ]
 
@@ -437,7 +437,7 @@ const StudentDashboard = () => {
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
-              Chào mừng em đến với chu trình can thiệp phản tư khoa học 5 bước. Hãy lần lượt hoàn thành từng chặng từ việc xác lập điểm neo ban đầu (<span className="text-emerald-400 font-bold">T₀</span>), chất vấn bẫy nhận thức, đối chứng dữ liệu thực tế đến thiết lập Tam giác hành động tự chủ (<span className="text-rose-400 font-bold">T₂</span>).
+              Chào mừng em đến với chu trình can thiệp phản tư 5 bước. Hãy lần lượt hoàn thành từng chặng: xác lập nguyện vọng ban đầu, xem lại lý do lựa chọn với AI Socrates, đối chiếu dữ liệu thực tế, tham vấn 1-1 và thiết lập Tam giác nguyện vọng tự chủ.
             </p>
           </div>
 

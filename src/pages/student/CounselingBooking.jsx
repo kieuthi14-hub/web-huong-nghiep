@@ -1395,8 +1395,8 @@ const CounselingBooking = () => {
       <div className="no-print">
         <StepProgressHeader 
           currentStep={4} 
-          title="Bước 4: Đặt Lịch & Tham Vấn 1-1 Đối Chất Thực Tế" 
-          subtitle="Đặt lịch hẹn với Mentor/Cố vấn, xuất Hồ sơ đối chất mang theo và ghi lại Nhật ký thu hoạch sau buổi đối thoại." 
+          title="Bước 4: Tham vấn 1-1" 
+          subtitle="Tham vấn 1-1 cùng mentor theo tiêu chí gợi ý mức hỗ trợ (10 phút tinh gọn hoặc 20 phút chuyên sâu) và hoàn thành nhật ký thu hoạch." 
           onResetStep={handleResetEntireStep4}
         />
       </div>
@@ -1408,10 +1408,10 @@ const CounselingBooking = () => {
             <span className="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full uppercase tracking-wider">
               Bước 4 / Quy trình Can thiệp 5 Bước
             </span>
-            <span className="text-xs text-slate-400">CBAS ViSEF 2026 Protocol</span>
+            <span className="text-xs text-slate-400">SocraCareer Protocol</span>
           </div>
 
-          {/* CHỈ BÁO THUẬT TOÁN PHÂN LUỒNG THÍCH ỨNG HIỆN TẠI */}
+          {/* CHỈ BÁO TIÊU CHÍ GỢI Ý MỨC HỖ TRỢ HIỆN TẠI */}
           <div className="flex items-center gap-2">
             <span className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 ${
               activeTriage === 'PHAN_LUONG_2'
@@ -1421,12 +1421,12 @@ const CounselingBooking = () => {
               {activeTriage === 'PHAN_LUONG_2' ? (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Phân Luồng 2: Xác Nhận Tinh Gọn (Fast-track)</span>
+                  <span>Tiêu chí gợi ý: Nhánh tinh gọn (10 phút)</span>
                 </>
               ) : (
                 <>
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Phân Luồng 1: Tham Vấn 1-1 Chuyên Sâu</span>
+                  <span>Tiêu chí gợi ý: Nhánh chuyên sâu (20 phút)</span>
                 </>
               )}
             </span>
@@ -1435,54 +1435,46 @@ const CounselingBooking = () => {
 
         <div>
           <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
-            BƯỚC 4: ĐẶT LỊCH HẸN & THAM VẤN ĐỐI CHẤT CÙNG MENTOR
+            BƯỚC 4: THAM VẤN 1-1 CÙNG MENTOR
           </h1>
           <p className="text-xs md:text-sm text-slate-500 mt-1 leading-relaxed">
-            Học sinh đăng ký lịch hẹn trực tiếp hoặc online cùng Mentor/Cố vấn theo đúng ngành mục tiêu đã phân luồng tại Bước 3. Sau khi tham gia phiên đối chất, em sẽ hoàn thành Nhật ký thu hoạch để mở khóa Bước 5.
+            Học sinh tham gia phiên tham vấn 1-1 cùng Mentor/Cố vấn theo đúng ngành mục tiêu đã đối chiếu tại Bước 3. Sau khi kết thúc buổi tham vấn, em hoàn thành Nhật ký thu hoạch để mở khóa Bước 5.
           </p>
         </div>
 
-        {/* CỤM ĐIỀU HƯỚNG NHANH CHUYỂN BƯỚC 5 */}
-        <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-indigo-50/90 border border-emerald-200 rounded-2xl p-4 shadow-xs">
+        {/* LƯU Ý VỀ CRS VÀ PHÂN LUỒNG MỨC HỖ TRỢ */}
+        <div className="bg-gradient-to-r from-sky-50 via-indigo-50 to-emerald-50 border border-indigo-200 rounded-2xl p-4 shadow-xs">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-5 h-5" />
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                <Info className="w-5 h-5" />
               </div>
-              <div>
+              <div className="space-y-1">
                 <h4 className="text-xs md:text-sm font-extrabold text-slate-900">
-                  Lối tắt chuyển tiếp Bước 5: Kế hoạch Hành động
+                  Tiêu chí gợi ý mức hỗ trợ (10 phút tinh gọn hoặc 20 phút chuyên sâu)
                 </h4>
-                <p className="text-[11px] md:text-xs text-slate-600">
-                  Nếu em đã trao đổi xong với Thầy/Cô hoặc tự chủ nắm vững dữ liệu Bước 3, hãy chọn một trong hai phương án bên dưới để mở khóa Bước 5:
+                <p className="text-[11px] md:text-xs text-slate-600 leading-relaxed font-medium">
+                  Hệ thống phân luồng gợi ý dựa trên <strong>mức chênh lệch điểm số thực tế, khả năng đáp ứng chi phí</strong> và <strong>các nội dung học sinh cần giải đáp</strong> từ Bước 3. 
+                  Chỉ số hiệu chuẩn nhận thức (CRS) được sử dụng để phân tích và đánh giá ở cấp nhóm nghiên cứu.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={handleConfirmNoNeedConsultation}
-                className="flex-1 sm:flex-none px-3.5 py-2 bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 hover:border-indigo-300 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                title="Tự chủ nhận thức từ Bước 3, không cần phiên tham vấn 1-1"
-              >
-                <span>Không cần tư vấn 1-1 (Tự chủ)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={handleConfirmConsultationCompleted}
-                className="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs hover:shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs hover:shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Xác nhận đã hoàn thành phiên tham vấn 1-1 để chuyển tiếp Bước 5"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Đã tư vấn 1-1 xong ➔ Mở Bước 5</span>
+                <span>Đã tham vấn 1-1 xong ➔ Mở Bước 5</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* CỤM TAB CHUYỂN ĐỔI 2 PHÂN LUỒNG */}
+        {/* CỤM TAB CHUYỂN ĐỔI 2 NHÁNH HỖ TRỢ */}
         <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl">
             <button
@@ -1494,9 +1486,9 @@ const CounselingBooking = () => {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <span>Phân Luồng 1: Tham Vấn 1-1 Chuyên Sâu (20 - 30 Phút)</span>
+              <span>Nhánh chuyên sâu (20 phút)</span>
               {autoTriageDecision === 'PHAN_LUONG_1' && (
-                <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-black rounded">Hệ thống đề xuất</span>
+                <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-black rounded">Gợi ý hỗ trợ</span>
               )}
             </button>
 
@@ -1509,9 +1501,9 @@ const CounselingBooking = () => {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <span>Phân Luồng 2: Xác Nhận Tinh Gọn (5 - 10 Phút)</span>
+              <span>Nhánh tinh gọn (10 phút)</span>
               {autoTriageDecision === 'PHAN_LUONG_2' && (
-                <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded">Hệ thống đề xuất</span>
+                <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded">Gợi ý hỗ trợ</span>
               )}
             </button>
           </div>
@@ -1565,9 +1557,9 @@ const CounselingBooking = () => {
             </div>
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed font-medium">
               Số liệu đối chứng cho thấy điểm học bạ của em đang có khoảng cách ({formattedScoreGap}) so với điểm chuẩn thực tế, 
-              hoặc em đang chịu áp lực định kiến/băn khoăn lớn (độ lệch nhận thức CRS lớn). 
-              Học sinh bắt buộc tham gia phiên đối chất 1-1 trực tiếp cùng Mentor (20 - 30 phút) để bóc tách các rào cản tâm lý, 
-              áp lực định kiến và tái cấu trúc mục tiêu an toàn.
+              hoặc em đang có rào cản chi phí hoặc thông tin cần kiểm chứng thêm. 
+              Học sinh tham gia phiên đối chất 1-1 trực tiếp cùng Mentor (20 phút) để bóc tách các rào cản, 
+              làm rõ thông tin và tái cấu trúc mục tiêu an toàn.
             </p>
           </div>
 
@@ -1767,17 +1759,7 @@ const CounselingBooking = () => {
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={handleConfirmNoNeedConsultation}
-                          className="w-full py-2.5 px-3 bg-slate-50 hover:bg-indigo-50 text-indigo-700 hover:text-indigo-900 border border-slate-200 hover:border-indigo-200 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-center"
-                          title="Tự chủ nhận thức, không cần thêm phiên tham vấn 1-1"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                          <span>Không cần tư vấn ➔ Sang Bước 5</span>
-                        </button>
-
+                      <div className="pt-1 border-t border-slate-100">
                         <button
                           type="button"
                           onClick={handleConfirmConsultationCompleted}
@@ -1785,7 +1767,7 @@ const CounselingBooking = () => {
                           title="Xác nhận đã gặp gỡ và trao đổi trực tiếp xong cùng Mentor"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                          <span>Đã tư vấn 1-1 xong ➔ Mở Bước 5</span>
+                          <span>Đã hoàn thành tham vấn 1-1 ➔ Mở Bước 5</span>
                           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       </div>
@@ -1884,7 +1866,7 @@ const CounselingBooking = () => {
                     {/* Hướng dẫn hoàn thành */}
                     <div className="p-4 bg-emerald-100/60 rounded-xl border border-emerald-300 text-xs text-emerald-950 space-y-2">
                       <p className="font-semibold leading-relaxed">
-                        📌 <strong>Hướng dẫn:</strong> Em hãy tham gia đúng giờ và cầm theo Hồ sơ đối chất phía trên để trao đổi trong 20 - 30 phút. 
+                        📌 <strong>Hướng dẫn:</strong> Em hãy tham gia đúng giờ và cầm theo Hồ sơ đối chất phía trên để trao đổi trong 20 phút. 
                         Sau khi kết thúc phiên đối chất, Mentor hoặc Admin sẽ xác nhận hoàn thành để mở khóa Bước 5 cho em!
                       </p>
                       <div className="pt-2 border-t border-emerald-200 flex flex-wrap items-center justify-between gap-2.5">
@@ -1897,15 +1879,6 @@ const CounselingBooking = () => {
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Hủy lịch</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleConfirmNoNeedConsultation}
-                            className="px-3 py-1.5 bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
-                            title="Tự chủ nhận thức, không cần tư vấn 1-1"
-                          >
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                            <span>Không cần tư vấn ➔ Sang Bước 5</span>
                           </button>
                         </div>
 
@@ -2203,24 +2176,16 @@ const CounselingBooking = () => {
 
                   <div className="mt-4 pt-4 border-t border-slate-200 text-center space-y-2">
                     <p className="text-xs text-slate-500 font-medium">
-                      Hoặc nếu em đã nắm vững các số liệu thực chứng hoặc đã trao đổi riêng cùng Thầy/Cô:
+                      Nếu em đã hoàn thành phiên trao đổi trực tiếp cùng Mentor/Thầy Cô:
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       <button
                         type="button"
-                        onClick={handleConfirmNoNeedConsultation}
-                        className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-indigo-700 border border-slate-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>Không cần tư vấn 1-1 (Tự chủ nhận thức) ➔ Sang Bước 5</span>
-                      </button>
-                      <button
-                        type="button"
                         onClick={handleConfirmConsultationCompleted}
-                        className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Đã hoàn thành tư vấn 1-1 ➔ Mở Bước 5</span>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                        <span>Đã hoàn thành tham vấn 1-1 ➔ Mở Bước 5</span>
                       </button>
                     </div>
                   </div>
@@ -2684,7 +2649,7 @@ const CounselingBooking = () => {
               <div className="text-right">
                 <span className="text-xs font-bold text-slate-500 block">Thời lượng đề xuất:</span>
                 <span className="text-sm font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300 inline-block mt-0.5">
-                  ⏱️ 5 - 10 Phút Tinh Gọn
+                  ⏱️ 10 Phút Tinh Gọn
                 </span>
               </div>
             </div>
@@ -2692,9 +2657,9 @@ const CounselingBooking = () => {
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed font-medium">
               Số liệu đối chứng tại Bước 3 cho thấy điểm học bạ ước tính của em (<strong className="text-emerald-900">{dossierData.totalStudentScore}{!dossierData.isVocational && (dossierData.maxScale ? `/${dossierData.maxScale}đ` : 'đ')}</strong>) 
               nằm trong vùng an toàn của đề án tuyển sinh (<strong className="text-slate-900">{dossierData.avgCutoff}{!dossierData.isVocational && (dossierData.maxScale ? `/${dossierData.maxScale}đ` : 'đ')}</strong>, chênh lệch {formattedScoreGap}), 
-              và mức tự tin phản ánh sát với thực tế. Em không bắt buộc phải tham gia phiên đối chất 1-1 kéo dài 20 - 30 phút, mà thực hiện 
-              <strong> rà soát độc lập thông qua Hồ sơ kinh nghiệm thực tế (Case Dossier)</strong> và hoàn thành 
-              <strong> Bảng kiểm phản tư góc khuất nghề nghiệp</strong> dưới sự giám sát gián tiếp của Mentor trước khi bước vào lập kế hoạch hành động.
+              và mức tự tin phản ánh sát với thực tế. Em được gợi ý tham gia phiên tham vấn <strong>10 phút tinh gọn</strong> để rà soát nhanh lựa chọn, tham khảo 
+              <strong> Hồ sơ kinh nghiệm thực tế (Case Dossier)</strong> và hoàn thành 
+              <strong> Bảng kiểm phản tư góc khuất nghề nghiệp</strong> cùng Mentor trước khi bước vào lập kế hoạch hành động.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
@@ -2935,27 +2900,20 @@ const CounselingBooking = () => {
             })}
           </div>
 
-          {/* Cụm nút xác nhận chuyển bước 5 nhanh */}
+          {/* Cụm nút xác nhận chuyển bước 5 */}
           <div className="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div className="text-xs text-slate-700">
-              <span className="font-bold text-slate-900 block">Chuyển tiếp sang Bước 5:</span>
-              <span className="text-slate-500 text-[11px]">Em đã trao đổi trực tiếp xong với Mentor hoặc tự tin tự chủ nhận thức?</span>
+              <span className="font-bold text-slate-900 block">Hoàn thành phiên tham vấn 1-1 (Nhánh tinh gọn 10 phút):</span>
+              <span className="text-slate-500 text-[11px]">Sau khi trao đổi xác nhận các tiêu chí cùng Mentor, bấm hoàn thành để chuyển tiếp sang Bước 5.</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleConfirmNoNeedConsultation}
-                className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition cursor-pointer shadow-2xs"
-              >
-                Không cần tư vấn 1-1 ➔ Sang Bước 5
-              </button>
               <button
                 type="button"
                 onClick={handleConfirmConsultationCompleted}
                 className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Xác nhận đã tư vấn 1-1 xong ➔ Sang Bước 5</span>
+                <span>Xác nhận hoàn thành tham vấn 1-1 ➔ Mở Bước 5</span>
               </button>
             </div>
           </div>

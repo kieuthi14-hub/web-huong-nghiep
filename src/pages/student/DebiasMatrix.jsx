@@ -906,8 +906,8 @@ export default function DebiasMatrix() {
       <div className="no-print">
         <StepProgressHeader 
           currentStep={5}
-          title="Bước 5: Lộ Trình Kế Hoạch Hành Động & Tam Giác Nguyện Vọng"
-          subtitle="Chuyển hóa nhận thức phản tư thành hành động cụ thể. Xuất bản cam kết dán ở góc học tập."
+          title="Bước 5: Tam giác nguyện vọng"
+          subtitle="Thiết lập Tam giác nguyện vọng 3 nấc thích ứng và kế hoạch hành động tự chủ sau can thiệp."
         />
       </div>
 
@@ -921,7 +921,7 @@ export default function DebiasMatrix() {
               5
             </span>
             <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              Lộ Trình Kế Hoạch Hành Động & Tam Giác Nguyện Vọng
+              Bước 5: Tam Giác Nguyện Vọng & Kế Hoạch Hành Động
             </h1>
             <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hidden sm:inline-block">
               Kế hoạch hành động & Cam kết tự học
@@ -1083,7 +1083,7 @@ export default function DebiasMatrix() {
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5 text-teal-600" />
-                <span>2. ĐỘ TỰ TIN THỰC TẾ (T2):</span>
+                <span>2. ĐỘ TỰ TIN SAU HIỆU CHUẨN:</span>
               </span>
               <span className="font-black text-sm text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                 {confidenceT2}/10 điểm
@@ -1101,8 +1101,8 @@ export default function DebiasMatrix() {
                 className="w-full accent-teal-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
               />
               <div className="flex justify-between text-[10px] text-slate-400 font-medium">
-                <span>T0 ban đầu: {step1Data.initialConfidence}/10</span>
-                <span>Kéo chọn mức tự tin thực tế</span>
+                <span>Mức ban đầu: {step1Data.initialConfidence}/10</span>
+                <span>Kéo chọn mức tự tin sau hiệu chuẩn</span>
               </div>
             </div>
 
