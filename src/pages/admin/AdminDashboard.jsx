@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { getCounselorDetails, formatDateTimeFormatted, mentorMap, parseMeetingInfo, parseStudentContact, COUNSELOR_GROUPS } from '../student/CounselingBooking'
 import Step2RecordsPanel from '../../components/admin/Step2RecordsPanel'
+import { buildSampleStep2SingleA4Html, downloadHtmlFile } from '../../utils/step2MinutesExport'
 import { 
   CalendarDays, 
   CheckCircle2, 
@@ -4341,7 +4342,7 @@ const AdminDashboard = ({ activeTabDefault = 'cbas_hub' }) => {
             </div>
 
             {/* Chọn học sinh để xem nhật ký đối thoại */}
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="text-slate-400 font-medium">Hồ sơ trích xuất:</span>
               <select
                 id="selectStudentChatLog"
@@ -4362,6 +4363,20 @@ const AdminDashboard = ({ activeTabDefault = 'cbas_hub' }) => {
                   <option value="FULL_LOGS">📥 Xem danh sách lưu vết đầy đủ 30/30 học sinh (Mã QR / Logbook)...</option>
                 </optgroup>
               </select>
+              {selectedChatStudentId !== 'FULL_LOGS' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadHtmlFile(
+                      buildSampleStep2SingleA4Html(selectedChatStudentId, cbasStudents),
+                      `Bien_Ban_Buoc2_${selectedChatStudentId}.html`
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold flex items-center gap-1.5 cursor-pointer transition shadow-xs"
+                >
+                  <span>📄 Tải biên bản A4 (ca này)</span>
+                </button>
+              )}
             </div>
 
             {/* Khung hiển thị chi tiết biên bản chat phản tư */}
