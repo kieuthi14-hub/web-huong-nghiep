@@ -1,4 +1,4 @@
-import { SOCRATIC_CHAT_LOGS } from '../data/adaptiveCommitments';
+import { SOCRATIC_CHAT_LOGS, IN_DEPTH_AUDIT_LOGS } from '../data/adaptiveCommitments';
 
 const escapeHtml = (str) => {
   if (str === null || str === undefined) return '';
@@ -570,12 +570,23 @@ export const buildRealStep2BundleA4Html = (records = []) => {
 export const buildSampleStep2CasePageHtml = (student = {}, chatLog = null, indexLabel = '') => {
   const studentId = student?.id || chatLog?.id || 'CT_XX';
   const hasFullChat = Boolean(chatLog);
+  const auditLog = IN_DEPTH_AUDIT_LOGS.find((a) => a.id === studentId) || null;
   const badgeClass = hasFullChat ? 'badge' : 'badge badge-amber';
-  const badgeText = hasFullChat ? 'MẪU ĐỐI THOẠI ĐIỂN HÌNH (N=30)' : 'BẢN TÓM TẮT MẪU (N=30)';
+  const badgeText = hasFullChat ? 'MẪU ĐỐI THOẠI ĐIỂN HÌNH (N=30)' : 'BIÊN BẢN TÓM TẮT DỮ LIỆU BƯỚC 2 (N=30)';
 
   const r1Title = sanitizeRoundTitle(chatLog?.round1?.title || 'Vòng 1: Chia sẻ nguyện vọng ban đầu');
   const r2Title = sanitizeRoundTitle(chatLog?.round2?.title || 'Vòng 2: Xem lại lý do lựa chọn & thiên hướng');
   const r3Title = sanitizeRoundTitle(chatLog?.round3?.title || 'Vòng 3: Xác định điều cần kiểm chứng thực tế');
+
+  const auditSectionHtml = auditLog
+    ? `
+    <div class="section-title">D. Ghi nhận đối chiếu chuyên sâu (Bước 4)</div>
+    <div class="qa-block">
+      <div><strong>Nội dung hiệu chuẩn trọng tâm:</strong> ${escapeHtml(auditLog.calibration || '--')}</div>
+      <div style="margin-top:3px;"><strong>Thời gian phiên:</strong> ${escapeHtml(auditLog.time || '--')} (${escapeHtml(auditLog.duration || '20 phút')})</div>
+      <div style="margin-top:3px;"><strong>Cố vấn / Mentor:</strong> ${escapeHtml(auditLog.mentor || '--')}</div>
+    </div>`
+    : '';
 
   const bodySection = hasFullChat
     ? `
@@ -618,9 +629,10 @@ export const buildSampleStep2CasePageHtml = (student = {}, chatLog = null, index
       </div>
       <div>${escapeHtml(chatLog.turningPoint?.desc || '')}</div>
       <div style="margin-top:4px;font-weight:700;color:#0f766e;">Hướng chuyển tiếp: ${escapeHtml(chatLog.turningPoint?.action || 'Bước 3')}</div>
+      ${student?.studentQuestion ? `<div style="margin-top:4px;"><strong>Câu hỏi học sinh đặt ra:</strong> "${escapeHtml(student.studentQuestion)}"</div>` : ''}
     </div>`
     : `
-    <div class="section-title">Tóm tắt điểm chuyển biến từ tập dữ liệu nghiên cứu N=30</div>
+    <div class="section-title">A. Trích dẫn điểm chuyển biến ghi nhận tại Bước 2</div>
     <div class="highlight-box">
       <div style="font-weight:800;color:#5b21b6;margin-bottom:4px;text-transform:uppercase;font-size:10px;">
         Ghi nhận điểm chuyển biến nhận thức tại Bước 2
@@ -633,8 +645,34 @@ export const buildSampleStep2CasePageHtml = (student = {}, chatLog = null, index
         }
       </div>
     </div>
-    <div class="note-box" style="margin-top:10px;">
-      <strong>Ghi chú minh bạch dữ liệu:</strong> Đây là bản tóm tắt điểm chuyển biến từ tập dữ liệu tổng hợp N=30 (không lưu toàn văn từng lượt hội thoại).
+
+    <div class="section-title">B. Câu hỏi học sinh đặt ra mang sang Bước 3 / Bước 4</div>
+    <div class="qa-block">
+      <div>${escapeHtml(student?.studentQuestion || 'Chưa ghi nhận câu hỏi riêng')}</div>
+    </div>
+
+    <div class="section-title">C. Bảng đối chiếu mục tiêu &amp; phân công hỗ trợ</div>
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th style="width:36%;">Nội dung đối chiếu</th>
+          <th>Thông tin ghi nhận trong hồ sơ N=30</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Nguyện vọng ban đầu (Bước 1)</strong></td><td>${escapeHtml(student?.majorT0 || student?.major || '--')}</td></tr>
+        <tr><td><strong>Nguyện vọng sau đối chiếu (Bước 5)</strong></td><td>${escapeHtml(student?.majorT2 || student?.major || '--')}</td></tr>
+        <tr><td><strong>Chênh lệch điểm (Bước 3)</strong></td><td>${escapeHtml(student?.deltaScore || '--')}</td></tr>
+        <tr><td><strong>Mức độ tự tin (Trước → Sau)</strong></td><td>${escapeHtml(student?.conf || '--')}</td></tr>
+        <tr><td><strong>Nhánh gợi ý mức hỗ trợ (Bước 4)</strong></td><td>${escapeHtml(student?.triage || '--')}</td></tr>
+        <tr><td><strong>Cố vấn / Mentor phụ trách</strong></td><td>${escapeHtml(student?.assignedMentor || 'Ban Cố vấn Dự án')}</td></tr>
+      </tbody>
+    </table>
+
+    ${auditSectionHtml}
+
+    <div class="note-box" style="margin-top:8px;">
+      <strong>Ghi chú minh bạch dữ liệu:</strong> Đây là biên bản tóm tắt dữ liệu tổng hợp từ hồ sơ N=30 đã lưu trên hệ thống (không chứa toàn văn từng lượt hội thoại AI Socrates).
     </div>`;
 
   return `
