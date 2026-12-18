@@ -1352,9 +1352,11 @@ export default function Step2SocraticAgent() {
       console.warn('Lỗi lưu biên bản vào localStorage:', e);
     }
 
+    let supabaseSynced = false;
+    let supabaseErrorMsg = '';
     try {
       if (supabase) {
-        await supabase.from('step2_reflective_records').insert([{
+        const { error: dbError } = await supabase.from('step2_reflective_records').insert([{
           record_id: recordId,
           student_code: v2Record.student_code,
           workflow_version: WORKFLOW_VERSION,
@@ -1363,8 +1365,17 @@ export default function Step2SocraticAgent() {
           messages: v2Record.messages,
           created_at: serverTime
         }]);
+        if (dbError) {
+          console.warn('Lỗi lưu biên bản Bước 2 lên Supabase:', dbError);
+          supabaseErrorMsg = dbError.message || 'Lỗi kết nối';
+        } else {
+          supabaseSynced = true;
+        }
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Lỗi lưu biên bản Bước 2 lên Supabase:', e);
+      supabaseErrorMsg = e?.message || 'Lỗi kết nối';
+    }
 
     const meta = {
       recordId,
@@ -1375,7 +1386,10 @@ export default function Step2SocraticAgent() {
     setSummaryDraft(summaryToSave);
     setIsSummaryConfirmed(true);
     setIsEditingSummary(false);
-    setSummaryStatusMsg(`Đã lưu biên bản (${v2Record.session_status} • Phiên bản: ${WORKFLOW_VERSION} • ${new Date(serverTime).toLocaleString('vi-VN')}).`);
+    const syncLabel = supabaseSynced
+      ? 'Đã đồng bộ Supabase'
+      : `Lưu trên trình duyệt (chưa đồng bộ được Supabase${supabaseErrorMsg ? `: ${supabaseErrorMsg}` : ''})`;
+    setSummaryStatusMsg(`Đã lưu biên bản (${v2Record.session_status} • Phiên bản: ${WORKFLOW_VERSION} • ${new Date(serverTime).toLocaleString('vi-VN')} • ${syncLabel}).`);
     persistDraft({
       summaryDraft: summaryToSave,
       isSummaryConfirmed: true,

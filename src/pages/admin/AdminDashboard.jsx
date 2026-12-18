@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { getCounselorDetails, formatDateTimeFormatted, mentorMap, parseMeetingInfo, parseStudentContact, COUNSELOR_GROUPS } from '../student/CounselingBooking'
+import Step2RecordsPanel from '../../components/admin/Step2RecordsPanel'
 import { 
   CalendarDays, 
   CheckCircle2, 
@@ -4318,6 +4319,8 @@ const AdminDashboard = ({ activeTabDefault = 'cbas_hub' }) => {
           ========================================================================= */}
       {activeTab === 'reflections' && (
         <div className="space-y-6 animate-reveal">
+          <Step2RecordsPanel cbasStudents={cbasStudents} />
+
           {/* =========================================================================
               KHỐI THAY THẾ CHUẨN: NHẬT KÝ PHẢN TƯ SOCRATES & GHI NHẬN ĐIỂM BẺ GÃY (BƯỚC 2)
               ========================================================================= */}
