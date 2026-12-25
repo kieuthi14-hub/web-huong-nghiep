@@ -375,9 +375,9 @@
       <button type="button" class="tb-btn tb-btn-pdf" onclick="window.print()">
         🖨️ In / Lưu PDF (Chuẩn A4)
       </button>
-      <button type="button" class="tb-btn tb-btn-word" onclick="exportToWord()">
-        📝 Tải bản Word (.doc)
-      </button>
+      <a class="tb-btn tb-btn-word" style="text-decoration:none;" href="./Khung_Thiet_Ke_Chuyen_Giao_Web_THPT_SocraCareer.docx" download="Khung_Thiet_Ke_Chuyen_Giao_Web_THPT_SocraCareer.docx">
+        📝 Tải bản Word (.docx)
+      </a>
     </div>
   </div>
 
@@ -857,38 +857,5 @@ export const SCHOOL_CONFIG = {
       Tài liệu Phụ lục Đề tài KHKT 2026 — Khung Thiết Kế &amp; Hướng Dẫn Chuyển Giao Hệ Thống Hướng Nghiệp SocraCareer (Chuẩn in A4 dọc)
     </div>
   </div>
-
-  <script>
-    function exportToWord() {
-      var styles = document.getElementById('doc-styles').innerHTML;
-      var content = document.getElementById('doc-content').innerHTML;
-      var wordHtml =
-        '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-        'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
-        'xmlns="http://www.w3.org/TR/REC-html40">' +
-        '<head>' +
-        '<meta charset="utf-8" />' +
-        '<title>Khung Thiet Ke & Huong Dan Chuyen Giao Web THPT</title>' +
-        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
-        '<style>' +
-        styles +
-        ' body { background: #ffffff !important; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; }' +
-        ' .a4-sheet { width: auto; border: none; box-shadow: none; margin: 0; padding: 0; }' +
-        ' pre.code-box { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #94a3b8; }' +
-        '</style>' +
-        '</head>' +
-        '<body>' + content + '</body></html>';
-
-      var blob = new Blob(['\uFEFF' + wordHtml], { type: 'application/msword;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'Khung_Thiet_Ke_Chuyen_Giao_Web_THPT_SocraCareer.doc';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-  </script>
 </body>
 </html>
