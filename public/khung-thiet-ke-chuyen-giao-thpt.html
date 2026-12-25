@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khung Thiết Kế &amp; Hướng Dẫn Chuyển Giao Hệ Thống Hướng Nghiệp Cho Trường THPT (SocraCareer)</title>
+  <style id="doc-styles">
+    @page {
+      size: A4 portrait;
+      margin: 14mm 15mm 14mm 20mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.5;
+    }
+
+    #toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #0f766e;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    #toolbar .tb-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    #toolbar .tb-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      font-weight: 400;
+    }
+
+    #toolbar .tb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tb-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tb-btn-pdf {
+      background: #14b8a6;
+      color: #0f172a;
+    }
+
+    .tb-btn-pdf:hover {
+      background: #2dd4bf;
+    }
+
+    .tb-btn-word {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .tb-btn-word:hover {
+      background: #3b82f6;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      margin: 14px auto;
+      padding: 14mm 15mm 14mm 20mm;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Cover header */
+    .cover-block {
+      border: 2px solid #0f766e;
+      border-radius: 8px;
+      padding: 16px 18px;
+      background: #f0fdfa;
+      margin-bottom: 16px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .cover-eyebrow {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .cover-title {
+      font-size: 16.5pt;
+      font-weight: 900;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+      line-height: 1.3;
+    }
+
+    .cover-subtitle {
+      font-size: 11pt;
+      font-weight: 600;
+      color: #115e59;
+      margin: 0 0 10px 0;
+    }
+
+    .cover-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 9.5pt;
+      background: #ffffff;
+    }
+
+    .cover-meta td {
+      border: 1px solid #99f6e4;
+      padding: 5px 9px;
+      text-align: left;
+    }
+
+    h2.sec-heading {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 3px;
+      margin: 18px 0 8px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3.sub-heading {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 10px 0 5px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 7px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 9.2pt;
+      line-height: 1.42;
+      page-break-inside: auto;
+    }
+
+    table.data-table thead {
+      display: table-header-group;
+    }
+
+    table.data-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #0f766e;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    table.data-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .callout {
+      border-left: 4px solid #0f766e;
+      background: #f0fdfa;
+      border-top: 1px solid #99f6e4;
+      border-right: 1px solid #99f6e4;
+      border-bottom: 1px solid #99f6e4;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin: 8px 0 12px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout-amber {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .arch-diagram {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      margin: 8px 0 10px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .arch-tier {
+      border: 1.5px solid #0f766e;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+    }
+
+    .arch-tier-1 {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .arch-tier-2 {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+    }
+
+    .arch-tier-3 {
+      border-color: #0f766e;
+      background: #f0fdfa;
+    }
+
+    .arch-arrow {
+      text-align: center;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #334155;
+      padding: 0;
+    }
+
+    pre.code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 12px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    code.inline {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .sign-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .sign-grid td {
+      width: 50%;
+      text-align: center;
+      vertical-align: top;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px 26px 12px;
+      background: #f8fafc;
+    }
+
+    .doc-footer-note {
+      margin-top: 14px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.5pt;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #toolbar,
+      .no-print {
+        display: none !important;
+      }
+
+      .a4-sheet {
+        width: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      pre.code-box {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar" class="no-print">
+    <div>
+      <span class="tb-title">Khung Thiết Kế &amp; Hướng Dẫn Chuyển Giao Hệ Thống Hướng Nghiệp (Chuẩn A4)</span>
+      <span class="tb-sub">Sẵn sàng in PDF đóng tập phụ lục báo cáo KHKT hoặc tải về chỉnh sửa bằng Microsoft Word</span>
+    </div>
+    <div class="tb-actions">
+      <button type="button" class="tb-btn tb-btn-pdf" onclick="window.print()">
+        🖨️ In / Lưu PDF (Chuẩn A4)
+      </button>
+      <button type="button" class="tb-btn tb-btn-word" onclick="exportToWord()">
+        📝 Tải bản Word (.doc)
+      </button>
+    </div>
+  </div>
+
+  <div id="doc-content" class="a4-sheet">
+    <!-- TRANG BÌA / TIÊU ĐỀ PHỤ LỤC -->
+    <div class="cover-block">
+      <div class="cover-eyebrow">PHỤ LỤC HỒ SƠ ĐỀ TÀI NGHIÊN CỨU KHKT 2026</div>
+      <h1 class="cover-title">KHUNG THIẾT KẾ &amp; HƯỚNG DẪN CHUYỂN GIAO<br />HỆ THỐNG HƯỚNG NGHIỆP CHO TRƯỜNG THPT</h1>
+      <p class="cover-subtitle">Mô hình SocraCareer — Phiên bản Chuyển giao Đa trường (Lõi chuẩn + Cấu hình riêng)</p>
+      <table class="cover-meta">
+        <tr>
+          <td><strong>Mã tài liệu:</strong> PL-TK-2026-SOCRACAREER</td>
+          <td><strong>Đối tượng áp dụng:</strong> Trường THPT, Tổ Hướng nghiệp &amp; Tổ Tin học</td>
+        </tr>
+        <tr>
+          <td><strong>Mục tiêu sử dụng:</strong> Đính kèm báo cáo / sổ tay triển khai web riêng cho trường</td>
+          <td><strong>Chi phí vận hành gợi ý:</strong> ~0 VNĐ (Gói Free Tier: GitHub + Vercel + Supabase)</td>
+        </tr>
+        <tr>
+          <td><strong>Kiến trúc:</strong> 2 lớp tùy biến &amp; 3 tầng kỹ thuật (SPA – Serverless – PostgreSQL)</td>
+          <td><strong>Chuẩn bảo mật:</strong> Ẩn danh hóa bằng Mã HS, RLS CSDL, API Key đặt tại máy chủ</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- PHẦN 1 -->
+    <h2 class="sec-heading">Phần 1. Tổng quan &amp; Kiến trúc 2 lớp (Chuyển giao đa trường)</h2>
+    <p>
+      Để bất kỳ trường THPT nào cũng có thể kế thừa và xây dựng website hướng nghiệp mang bản sắc riêng mà không phải viết lại mã nguồn từ đầu, hệ thống <strong>SocraCareer School Framework</strong> được tổ chức theo mô hình <strong>2 lớp tách biệt</strong>:
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Lớp kiến trúc</th>
+          <th style="width: 44%;">Thành phần bao gồm</th>
+          <th style="width: 32%;">Nguyên tắc chuyển giao</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lớp 1: Lõi quy trình chuẩn</strong><br /><em>(Giữ nguyên giữa các trường)</em></td>
+          <td>
+            • Luồng 5 bước phản tư tuần tự (có khóa bước tránh làm tắt).<br />
+            • Kịch bản AI Socrates phản tư 4 chủ đề, giọng điệu trung tính, chống lặp câu hỏi.<br />
+            • Khung đối chiếu 4 trụ cột cho cả nhánh Đại học/Cao đẳng và Học nghề.<br />
+            • Tiêu chí gợi ý mức hỗ trợ Bước 4 (10 phút / 20 phút).<br />
+            • Nhật ký 5 vòng (lưu phiên bản v1, v2...) &amp; bộ xuất A4/CSV/JSON.
+          </td>
+          <td>Bảo toàn tính khoa học hành vi, tính công bằng dữ liệu và khả năng so sánh kết quả thống nhất giữa nhiều trường THPT.</td>
+        </tr>
+        <tr>
+          <td><strong>Lớp 2: Cấu hình riêng của trường</strong><br /><em>(Tùy biến linh hoạt)</em></td>
+          <td>
+            • Tên trường, tỉnh/thành phố, logo, màu sắc nhận diện.<br />
+            • Tiền tố mã học sinh ẩn danh &amp; tên đợt khảo sát (Cohort).<br />
+            • Danh mục trường ĐH, CĐ, cơ sở giáo dục nghề nghiệp tại địa phương.<br />
+            • Đội ngũ giáo viên hướng nghiệp, GVCN, Mentor &amp; phòng tư vấn.<br />
+            • Hạn mức chi phí tham chiếu, tài khoản Supabase và khóa API AI riêng.
+          </td>
+          <td>Nhà trường chỉ cần chỉnh sửa <strong>1 tệp cấu hình</strong> và khai báo <strong>4 biến môi trường</strong> trên Vercel, không can thiệp logic nghiệp vụ.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Giá trị thực tiễn:</strong> Một trường THPT tiếp nhận bộ khung có thể tự chủ 100% dữ liệu học sinh trên hạ tầng Supabase riêng của nhà trường, bảo đảm an toàn thông tin nội bộ và dễ dàng mở rộng cho các năm học tiếp theo.
+    </div>
+
+    <!-- PHẦN 2 -->
+    <h2 class="sec-heading">Phần 2. Sơ đồ kiến trúc kỹ thuật 3 tầng &amp; Cơ sở dữ liệu</h2>
+    <p>
+      Hệ thống vận hành theo kiến trúc <strong>3 tầng tách rời</strong>, giúp triển khai nhẹ, miễn phí ở quy mô trường học phổ thông và đảm bảo không để lộ khóa API AI trên trình duyệt học sinh:
+    </p>
+
+    <table class="arch-diagram">
+      <tr>
+        <td class="arch-tier arch-tier-1">
+          <strong>TẦNG 1 — GIAO DIỆN NGƯỜI DÙNG (FRONTEND SPA)</strong><br />
+          React 18 • Vite • Tailwind CSS • React Router v6 • Recharts<br />
+          • Gồm 2 cổng: <strong>Cổng Học sinh</strong> (5 bước + Nhật ký 5 vòng) và <strong>Cổng Quản trị Nhà trường</strong> (5 phân hệ).<br />
+          • Hỗ trợ lưu tạm offline qua <code class="inline">localStorage</code> chống mất bài khi mạng yếu; tự xuất file A4 (HTML/PDF), CSV UTF-8 BOM, JSON ngay tại trình duyệt.
+        </td>
+      </tr>
+      <tr>
+        <td class="arch-arrow">▼ Gọi API ẩn danh khóa (<code class="inline">/api/socrates-chat</code>) &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ▼ Đọc/ghi trực tiếp qua RLS (<code class="inline">supabase-js</code>)</td>
+      </tr>
+      <tr>
+        <td class="arch-tier arch-tier-2">
+          <strong>TẦNG 2 — XỬ LÝ AI SERVERLESS (VERCEL SERVERLESS FUNCTION)</strong><br />
+          Node.js Serverless (<code class="inline">api/socrates-chat.js</code>) kết nối <strong>Gemini API</strong><br />
+          • Giấu hoàn toàn <code class="inline">GEMINI_API_KEY</code> ở phía máy chủ; kiểm soát kịch bản 4 chủ đề (lý do lựa chọn, hiểu biết thực tế, cơ hội việc làm, sự chuẩn bị), chống lặp câu hỏi và phản hồi thấu cảm khi học sinh băn khoăn.
+        </td>
+      </tr>
+      <tr>
+        <td class="arch-arrow">▼ Lưu trữ tập trung &amp; phân quyền theo dòng (Row Level Security)</td>
+      </tr>
+      <tr>
+        <td class="arch-tier arch-tier-3">
+          <strong>TẦNG 3 — CƠ SỞ DỮ LIỆU &amp; LƯU TRỮ (SUPABASE POSTGRESQL + STORAGE)</strong><br />
+          PostgreSQL • Row Level Security (RLS) • Storage Bucket (<code class="inline">reflection-attachments</code>)<br />
+          • Lưu trữ tập trung dữ liệu thực nghiệm của toàn trường; đồng bộ Realtime lịch hẹn Bước 4; xuất CSV/SQL trực tiếp phục vụ báo cáo.
+        </td>
+      </tr>
+    </table>
+
+    <h3 class="sub-heading">Danh mục 7 nhóm bảng dữ liệu cốt lõi trên Supabase</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 30%;">Tên bảng PostgreSQL</th>
+          <th style="width: 18%;">Bước liên quan</th>
+          <th style="width: 52%;">Nội dung dữ liệu lưu trữ chính</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">profiles</code></td>
+          <td>Hệ thống</td>
+          <td>Tài khoản, vai trò (<code class="inline">student / teacher / counselor / admin</code>), khối lớp.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">test_results</code></td>
+          <td>Bước 1</td>
+          <td>Điểm 6 nhóm RIASEC, mã nổi trội, nhóm ngành gợi ý ban đầu.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">step2_reflective_records</code></td>
+          <td>Bước 2</td>
+          <td>Bản chụp nguyện vọng B1, tóm tắt 4 nội dung tự báo cáo, danh sách câu hỏi cần kiểm chứng B3, toàn văn hội thoại AI Socrates &amp; dấu thời gian.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">metacognitive_matrix</code></td>
+          <td>Bước 3 &amp; Bước 5</td>
+          <td>Minh chứng đối chiếu 4 trụ cột (ĐH/CĐ &amp; Học nghề), nguồn tra cứu, phân tích rủi ro, quyết định nguyện vọng cuối cùng.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">counseling_sessions</code></td>
+          <td>Bước 4</td>
+          <td>Lịch hẹn tham vấn 1-1, phân công Mentor, trạng thái duyệt &amp; xác nhận hoàn thành mở khóa Bước 5.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">student_reflections</code></td>
+          <td>Tổng hợp Admin</td>
+          <td>Dữ liệu tổng hợp tiến độ 5 bước, thời lượng phiên Mentor và phân loại chuyển hóa quyết định cấp trường.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">student_reflection_journals</code><br />&amp; <code class="inline">journal_mentor_feedbacks</code></td>
+          <td>Xuyên suốt 5 vòng</td>
+          <td>Nhật ký 4 câu hỏi cốt lõi, sản phẩm đặc thù từng vòng, lịch sử phiên bản (<code class="inline">v1, v2...</code>), tệp đính kèm và nhận xét độc lập của giáo viên/Mentor.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PHẦN 3 -->
+    <div class="page-break"></div>
+    <h2 class="sec-heading">Phần 3. Chuẩn hóa luồng 5 bước học sinh &amp; Nhật ký xuyên suốt</h2>
+    <p>
+      Cổng học sinh được thiết kế theo cơ chế <strong>mở khóa tuần tự</strong> (hoàn thành bước trước mới mở bước sau), sử dụng thống nhất 5 tên bước dễ hiểu trên menu, trang tổng quan, tiêu đề trang và nhật ký:
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 6%; text-align:center;">STT</th>
+          <th style="width: 24%;">Tên bước chuẩn hóa</th>
+          <th style="width: 40%;">Chức năng &amp; nội dung trọng tâm</th>
+          <th style="width: 30%;">Đầu ra &amp; điều kiện chuyển bước</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;"><strong>1</strong></td>
+          <td><strong>Nguyện vọng ban đầu</strong></td>
+          <td>Khai báo ngành/trường dự kiến, lý do lựa chọn, mức tự tin (thang 1–10) và thực hiện 30 câu hỏi trắc nghiệm thiên hướng Holland RIASEC.</td>
+          <td>Lưu kết quả vào <code class="inline">test_results</code> &amp; hồ sơ ban đầu → mở khóa Bước 2.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>2</strong></td>
+          <td><strong>AI Socrates phản tư</strong></td>
+          <td>Đối thoại tự nhiên 4 chủ đề: (1) lý do lựa chọn, (2) hiểu biết thực tế về nghề, (3) cơ hội việc làm, (4) sự chuẩn bị cần thiết. Hệ thống chống lặp câu hỏi và hỗ trợ tạm dừng lưu nháp.</td>
+          <td>Học sinh xem lại &amp; xác nhận biên bản phản tư → lưu <code class="inline">step2_reflective_records</code> → mở khóa Bước 3.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>3</strong></td>
+          <td><strong>Đối chiếu lựa chọn với dữ liệu thực tế</strong></td>
+          <td>Tách 2 nhánh (<strong>Đại học/Cao đẳng</strong> và <strong>Học nghề</strong>), đối chiếu đủ <strong>4 trụ cột</strong>:<br />
+            1. <em>Điều kiện xét tuyển</em> (chỉ so sánh điểm khi cùng phương thức &amp; cùng thang điểm).<br />
+            2. <em>Yêu cầu học tập và công việc</em> (2 yêu cầu + 1 khó khăn thực tế).<br />
+            3. <em>Chi phí học tập</em> (4 mức đáp ứng gia đình).<br />
+            4. <em>Cơ hội việc làm</em> (vị trí, yêu cầu tuyển dụng, triển vọng).<br />
+            Mỗi phần đều có ô <strong>Nguồn</strong>, <strong>Ngày tra cứu</strong> và tùy chọn <em>"Chưa tìm được thông tin"</em>.
+          </td>
+          <td>Lưu <code class="inline">metacognitive_matrix</code> + tính <strong>Tiêu chí gợi ý mức hỗ trợ</strong> (10 phút hoặc 20 phút) → mở khóa Bước 4.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>4</strong></td>
+          <td><strong>Tham vấn 1-1</strong></td>
+          <td>Học sinh đặt lịch và trao đổi trực tiếp/trực tuyến cùng giáo viên hoặc Mentor theo 2 nhánh: <strong>tinh gọn (10 phút)</strong> hoặc <strong>chuyên sâu (20 phút)</strong>. <em>Không có nút bỏ qua Bước 4.</em> Ghi chú rõ: chỉ số CRS dùng để đánh giá ở cấp nhóm nghiên cứu, không dùng gán nhãn cá nhân.</td>
+          <td>Lưu <code class="inline">counseling_sessions</code>, ghi nhận thu hoạch và xác nhận hoàn thành → mở khóa Bước 5.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>5</strong></td>
+          <td><strong>Tam giác nguyện vọng</strong></td>
+          <td>Thiết lập Tam giác nguyện vọng 3 nấc thích ứng (<em>Mục tiêu – Vừa sức – An toàn</em>), xây dựng kế hoạch hành động phù hợp khối lớp 10/11/12, cập nhật độ tự tin sau hiệu chuẩn và xuất phiếu A4 dán góc học tập.</td>
+          <td>Lưu <code class="inline">metacognitive_matrix</code> / <code class="inline">student_reflections</code> + xuất PDF/JSON.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>★</strong></td>
+          <td><strong>Nhật ký &amp; Sản phẩm 5 vòng</strong><br /><em>(Xuyên suốt)</em></td>
+          <td>Sau mỗi bước, học sinh tự viết 4 câu hỏi ngắn (đã làm gì, bằng chứng/nguồn, nhận định xem xét lại, điều chưa rõ) kèm tệp sản phẩm. Hỗ trợ lưu nháp, lưu phiên bản (<code class="inline">v1, v2...</code>) và nhập lại từ bản giấy.</td>
+          <td>Lưu <code class="inline">student_reflection_journals</code> để giáo viên rà soát và gửi nhận xét độc lập.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PHẦN 4 -->
+    <h2 class="sec-heading">Phần 4. Cổng Quản trị nhà trường (5 phân hệ vận hành &amp; xuất báo cáo)</h2>
+    <p>
+      Khu vực Quản trị được bảo vệ bằng mật khẩu phiên làm việc (<code class="inline">VITE_ADMIN_PASSWORD</code>) và có nút khóa phiên ngay sau khi sử dụng. Ban Giám hiệu, Tổ Tư vấn Hướng nghiệp và nhóm nghiên cứu sử dụng 5 phân hệ:
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 6%; text-align:center;">Tab</th>
+          <th style="width: 26%;">Tên phân hệ</th>
+          <th style="width: 40%;">Chức năng quản lý chính</th>
+          <th style="width: 28%;">Định dạng xuất hỗ trợ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;"><strong>1</strong></td>
+          <td><strong>Điều phối tổng thể</strong></td>
+          <td>Theo dõi tiến độ theo khối lớp, xác nhận mở khóa Bước 5, cập nhật thời lượng phiên Mentor (10p/20p) và phân loại chuyển hóa quyết định.</td>
+          <td>CSV thô (SPSS/R), Báo cáo tổng hợp (CSV/Excel), In hàng loạt hồ sơ A4 (PDF/HTML).</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>2</strong></td>
+          <td><strong>Báo cáo tổng hợp cấp trường</strong></td>
+          <td>Hiển thị các chỉ số thống kê và biểu đồ đối chiếu trước–sau ở cấp nhóm nghiên cứu.</td>
+          <td>Xuất CSV tổng hợp &amp; ảnh biểu đồ phục vụ báo cáo.</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>3</strong></td>
+          <td><strong>Biên bản phản tư Bước 2</strong></td>
+          <td>Đọc &amp; lọc toàn bộ biên bản AI Socrates thật từ Supabase và trình duyệt; phân biệt rõ dữ liệu thật với dữ liệu minh họa.</td>
+          <td>CSV UTF-8 BOM, JSON, TXT từng học sinh, Mẫu biên bản trống A4 &amp; Biên bản A4 (PDF/HTML).</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>4</strong></td>
+          <td><strong>Quản lý lịch hẹn 1-1</strong></td>
+          <td>Tiếp nhận lịch đặt từ học sinh theo thời gian thực (Realtime), duyệt giờ, gắn link họp/phòng gặp và xác nhận hoàn thành Bước 4.</td>
+          <td>Theo dõi trạng thái trực tiếp (<code class="inline">pending / confirmed / completed</code>).</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>5</strong></td>
+          <td><strong>Sổ quản lý Nhật ký 5 vòng</strong></td>
+          <td>Lọc theo đợt khảo sát (Cohort), vòng (1–5), trạng thái nộp và mã HS; mở tệp đính kèm; gửi nhận xét Mentor tách biệt bài gốc.</td>
+          <td>CSV bản mới nhất, CSV toàn bộ lịch sử (chống lỗi công thức Excel).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PHẦN 5 -->
+    <div class="page-break"></div>
+    <h2 class="sec-heading">Phần 5. Khung cấu hình riêng cho trường (<code class="inline">schoolConfig.js</code> &amp; Biến môi trường)</h2>
+    <p>
+      Khi chuyển giao cho một trường THPT mới, Tổ Tin học chỉ cần tạo tệp cấu hình riêng theo mẫu dưới đây để đồng bộ nhận diện, dữ liệu địa phương và đội ngũ cố vấn:
+    </p>
+
+    <pre class="code-box">// src/config/schoolConfig.js — MẪU CẤU HÌNH DÀNH CHO TRƯỜNG THPT TIẾP NHẬN
+export const SCHOOL_CONFIG = {
+  // 1. Nhận diện nhà trường
+  schoolName: "Trường THPT [Tên Trường]",
+  province: "[Tỉnh / Thành phố]",
+  appName: "Hướng nghiệp [Tên viết tắt trường]",
+  logoUrl: "/logo-truong.png",
+  primaryColor: "#0f766e",
+
+  // 2. Quản lý đợt khảo sát & mã hóa ẩn danh
+  defaultCohort: "THPT-XYZ-2026-DOT1",
+  studentCodePrefix: "HS",          // Ví dụ: HS_01, HS_02... (không dùng họ tên thật)
+  grades: ["10", "11", "12"],
+
+  // 3. Ngữ cảnh tuyển sinh & nghề nghiệp địa phương
+  localUniversities: [
+    "ĐH [Trường công lập tại tỉnh/khu vực]",
+    "CĐ Nghề [Trường cao đẳng / trung cấp nghề địa phương]"
+  ],
+  defaultFamilyBudgetMillion: 20,   // Ngưỡng tham chiếu cảnh báo chi phí (triệu/năm)
+
+  // 4. Đội ngũ giáo viên / Mentor phụ trách Bước 4
+  counselors: [
+    {
+      id: "GV_01",
+      name: "Thầy/Cô [A] - Tổ Tư vấn Hướng nghiệp",
+      field: "Kỹ thuật &amp; CNTT",
+      room: "Phòng Tư vấn tâm lý học đường"
+    },
+    {
+      id: "GV_02",
+      name: "Thầy/Cô [B] - Giáo viên Chủ nhiệm",
+      field: "Kinh tế &amp; Xã hội",
+      room: "Google Meet / Trực tiếp"
+    }
+  ],
+
+  // 5. Quy tắc gợi ý mức hỗ trợ Bước 4
+  triageRules: {
+    fastTrackDurationMinutes: 10,   // Nhánh tinh gọn
+    inDepthDurationMinutes: 20,     // Nhánh chuyên sâu
+    scoreGapThreshold: -1.0         // Thấp hơn điểm chuẩn từ 1.0đ -> gợi ý 20 phút
+  }
+};</pre>
+
+    <h3 class="sub-heading">Bảng 4 biến môi trường cần khai báo khi triển khai lên Vercel</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 28%;">Tên biến môi trường</th>
+          <th style="width: 22%;">Nơi lấy giá trị</th>
+          <th style="width: 50%;">Mục đích &amp; lưu ý bảo mật</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">VITE_SUPABASE_URL</code></td>
+          <td>Supabase Project Settings → API</td>
+          <td>Địa chỉ máy chủ CSDL riêng của nhà trường (ví dụ: <code class="inline">https://xxxx.supabase.co</code>).</td>
+        </tr>
+        <tr>
+          <td><code class="inline">VITE_SUPABASE_ANON_KEY</code></td>
+          <td>Supabase Project Settings → API</td>
+          <td>Khóa công khai kết nối giao diện web với CSDL đã bật chính sách RLS.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">GEMINI_API_KEY</code></td>
+          <td>Google AI Studio</td>
+          <td><strong>Chỉ đặt trên máy chủ (Vercel Serverless)</strong>, tuyệt đối không gắn tiền tố <code class="inline">VITE_</code> để tránh lộ khóa AI ra trình duyệt.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">VITE_ADMIN_PASSWORD</code></td>
+          <td>Nhà trường tự đặt</td>
+          <td>Mật khẩu mở khóa Cổng Quản trị dành cho Ban Giám hiệu và Giáo viên hướng nghiệp.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PHẦN 6 -->
+    <h2 class="sec-heading">Phần 6. Quy chuẩn Đạo đức, Bảo mật &amp; Ngôn ngữ học đường</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 26%;">Nhóm quy chuẩn</th>
+          <th style="width: 74%;">Yêu cầu bắt buộc khi nhân rộng tại trường THPT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Ẩn danh hóa dữ liệu</strong></td>
+          <td>Học sinh đăng nhập và xuất biên bản bằng <strong>Mã học sinh ẩn danh</strong> (ví dụ: <code class="inline">HS_01</code>, <code class="inline">CT_01</code>). Không in họ tên thật, số CCCD hoặc chữ ký cá nhân lên các phụ lục báo cáo tổng hợp.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Ngôn ngữ sư phạm, không phán xét</strong></td>
+          <td>Sử dụng cách diễn đạt tích cực, gần gũi với học sinh (<em>"xem lại lý do lựa chọn"</em>, <em>"xác định điều cần kiểm chứng"</em>, <em>"tiêu chí gợi ý mức hỗ trợ"</em>). <strong>Không hiển thị</strong> các nhãn kỹ thuật/phán xét như <em>"bẫy tư duy"</em>, <em>"thiên lệch"</em> hay ký hiệu đo lường nghiên cứu (T0/T2) trên giao diện học sinh.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Tách bạch dữ liệu &amp; nguồn tin</strong></td>
+          <td>Mọi thông tin học sinh chia sẻ ở Bước 2 đều gắn chú thích <em>"dữ liệu tự báo cáo, chưa được xác minh"</em>. Ở Bước 3, chỉ tính chênh lệch điểm khi <strong>cùng phương thức và cùng thang điểm</strong>; cho phép chọn <em>"Chưa tìm được thông tin"</em> khi chưa tra cứu được nguồn chính thức.</td>
+        </tr>
+        <tr>
+          <td><strong>4. An toàn kỹ thuật &amp; toàn vẹn bài làm</strong></td>
+          <td>Bật Row Level Security (RLS) trên tất cả các bảng Supabase. Không nhúng API key AI ở frontend. Giáo viên/Mentor chỉ ghi nhận xét vào bảng riêng (<code class="inline">journal_mentor_feedbacks</code>), không chỉnh sửa làm sai lệch nội dung gốc của học sinh.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Giới hạn sử dụng chỉ số nghiên cứu</strong></td>
+          <td>Chỉ số hiệu chuẩn nhận thức (CRS) chỉ diễn giải ở <strong>cấp nhóm nghiên cứu</strong>. Khi gợi ý thời lượng tham vấn cá nhân (10p hoặc 20p), nhà trường căn cứ vào độ vênh điểm số thực tế, điều kiện tài chính, thông tin còn thiếu và nhu cầu hỗ trợ của học sinh.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PHẦN 7 -->
+    <div class="page-break"></div>
+    <h2 class="sec-heading">Phần 7. Lộ trình 6 bước triển khai &amp; Bảng kiểm nghiệm thu (30–60 phút)</h2>
+
+    <h3 class="sub-heading">7.1. Quy trình 6 bước thiết lập web riêng cho trường THPT</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 8%; text-align:center;">Bước</th>
+          <th style="width: 26%;">Công việc thực hiện</th>
+          <th style="width: 44%;">Hướng dẫn ngắn gọn</th>
+          <th style="width: 22%;">Người phụ trách</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;"><strong>1</strong></td>
+          <td>Nhân bản mã nguồn</td>
+          <td>Fork/Clone kho mã nguồn mẫu trên GitHub về tài khoản của nhà trường.</td>
+          <td>Tổ Tin học / Nhóm dự án</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>2</strong></td>
+          <td>Khởi tạo CSDL Supabase</td>
+          <td>Tạo 1 dự án Supabase miễn phí, mở <strong>SQL Editor</strong> chạy tệp SQL tạo đủ các bảng cốt lõi &amp; bật RLS; tạo bucket <code class="inline">reflection-attachments</code> nếu thu ảnh/PDF đính kèm.</td>
+          <td>Tổ Tin học</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>3</strong></td>
+          <td>Tạo khóa API AI</td>
+          <td>Đăng ký khóa Gemini API tại Google AI Studio để kích hoạt đối thoại Bước 2.</td>
+          <td>Tổ Tin học</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>4</strong></td>
+          <td>Cấu hình riêng của trường</td>
+          <td>Cập nhật tên trường, logo, màu sắc, danh sách giáo viên/Mentor, mã đợt khảo sát và các trường ĐH/CĐ/nghề địa phương trong tệp cấu hình.</td>
+          <td>Tổ Hướng nghiệp &amp; Tin học</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>5</strong></td>
+          <td>Triển khai lên Vercel</td>
+          <td>Kết nối repo GitHub với Vercel, khai báo đủ 4 biến môi trường (Mục 5) rồi nhấn <strong>Deploy</strong> để nhận tên miền riêng cho trường.</td>
+          <td>Tổ Tin học</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;"><strong>6</strong></td>
+          <td>Kiểm thử khép kín &amp; phát hành</td>
+          <td>Chạy thử 1 mã học sinh qua đủ 5 bước, kiểm tra dữ liệu vào Supabase, thử xuất CSV/A4 trên Admin rồi mới phát hành cho học sinh.</td>
+          <td>Ban Giám hiệu &amp; Tổ Hướng nghiệp</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-heading">7.2. Bảng kiểm nghiệm thu trước khi triển khai toàn trường (10 tiêu chí)</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 7%; text-align:center;">STT</th>
+          <th style="width: 63%;">Tiêu chí nghiệm thu</th>
+          <th style="width: 15%; text-align:center;">Đạt</th>
+          <th style="width: 15%; text-align:center;">Chưa đạt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:center;">1</td><td>Đã hiển thị đúng tên trường, logo, màu nhận diện và đợt khảo sát riêng của trường.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">2</td><td>Đã đồng nhất đúng tên 5 bước trên menu, dashboard, tiêu đề trang và nhật ký phản tư.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">3</td><td>Chức năng khóa tuần tự hoạt động đúng (học sinh không thể bỏ qua Bước 4 sang Bước 5).</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">4</td><td>AI Socrates ở Bước 2 phản hồi đúng tiếng Việt, không lặp câu hỏi và có lưu dấu đồng bộ Supabase.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">5</td><td>Bước 3 hiển thị đủ 4 trụ cột cho cả nhánh ĐH/CĐ &amp; Học nghề; có ô nguồn, ngày tra cứu và không lỗi thiếu thang điểm.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">6</td><td>Bước 4 thống nhất 2 nhánh thời lượng gợi ý (10 phút / 20 phút) và cập nhật Realtime lịch hẹn.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">7</td><td>Cổng Quản trị đã đổi mật khẩu riêng (<code class="inline">VITE_ADMIN_PASSWORD</code>) và không để lộ <code class="inline">GEMINI_API_KEY</code> ở frontend.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">8</td><td>CSDL Supabase bật RLS và truy cập thành công đầy đủ các bảng cốt lõi (trạng thái HTTP 200).</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">9</td><td>Đã xuất thử thành công file CSV (không lỗi font tiếng Việt trên Excel) và bản in A4 PDF.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+        <tr><td style="text-align:center;">10</td><td>Đã kiểm tra bảo mật ẩn danh: toàn bộ mã học sinh &amp; phụ lục xuất ra không lộ họ tên thật hay chữ ký cá nhân.</td><td style="text-align:center;">☐</td><td style="text-align:center;">☐</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-amber">
+      <strong>Lưu ý bàn giao:</strong> Trước khi vận hành chính thức, Tổ Tin học nên xóa các bản ghi chạy thử (test) trên Supabase hoặc tách riêng bằng nhãn đợt khảo sát (<code class="inline">DEMO-SANDBOX</code>) để số liệu báo cáo nhà trường luôn sạch và chính xác.
+    </div>
+
+    <table class="sign-grid">
+      <tr>
+        <td>
+          <strong>ĐẠI DIỆN ĐƠN VỊ CHUYỂN GIAO / NHÓM TÁC GIẢ</strong><br />
+          <em>(Xác nhận bàn giao khung thiết kế &amp; hướng dẫn)</em>
+        </td>
+        <td>
+          <strong>ĐẠI DIỆN NHÀ TRƯỜNG TIẾP NHẬN</strong><br />
+          <em>(Xác nhận nghiệm thu &amp; kế hoạch triển khai)</em>
+        </td>
+      </tr>
+    </table>
+
+    <div class="doc-footer-note">
+      Tài liệu Phụ lục Đề tài KHKT 2026 — Khung Thiết Kế &amp; Hướng Dẫn Chuyển Giao Hệ Thống Hướng Nghiệp SocraCareer (Chuẩn in A4 dọc)
+    </div>
+  </div>
+
+  <script>
+    function exportToWord() {
+      var styles = document.getElementById('doc-styles').innerHTML;
+      var content = document.getElementById('doc-content').innerHTML;
+      var wordHtml =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+        'xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head>' +
+        '<meta charset="utf-8" />' +
+        '<title>Khung Thiet Ke & Huong Dan Chuyen Giao Web THPT</title>' +
+        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+        '<style>' +
+        styles +
+        ' body { background: #ffffff !important; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; }' +
+        ' .a4-sheet { width: auto; border: none; box-shadow: none; margin: 0; padding: 0; }' +
+        ' pre.code-box { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #94a3b8; }' +
+        '</style>' +
+        '</head>' +
+        '<body>' + content + '</body></html>';
+
+      var blob = new Blob(['\uFEFF' + wordHtml], { type: 'application/msword;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'Khung_Thiet_Ke_Chuyen_Giao_Web_THPT_SocraCareer.doc';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
